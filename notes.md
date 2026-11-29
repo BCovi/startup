@@ -633,17 +633,32 @@ This file represents what I have learned about web programming.
 
 ## Websocket
 
-## Frontend Testing
+### Frontend Testing
 
 * **Why frontend testing is harder than backend testing:** UI code runs inside a browser across varying viewports and physical devices, handles asynchronous operations and network hiccups, and faces unpredictable user behavior (rapid clicking, random refreshes, multi-tab usage).
 * **Flakiness & [Selenium](https://www.selenium.dev/):** Introduced in 2004 as an early browser automation tool, but often slow and *flaky* (failing unpredictably/unreproducibly), which hurts large test suites and deployment speed.
 * **[Playwright](https://playwright.dev/):** Microsoft-backed Node.js browser automation tool designed to reduce flakiness, with VS Code integration, `playwright.config.ts` setup (`testDir`, `baseURL`, `webServer`, `npm test`), and end-to-end flow assertions (such as register, logout, duplicate register handling, and login).
 * **Cross-device testing ([BrowserStack](https://www.browserstack.com/)):** Lets you test interactively or via automation against real physical devices (iOS, Android, Mac, Windows) hosted in a data center to reproduce device-specific issues.
 
-## Backend Testing
+### Backend Testing
 
 * **Why backend testing is easier than UI testing:** Service tests run without a browser and use test-driven development (TDD) so you can write tests first, guide design, and catch regressions across endpoints safely.
 * **Setup & exporting the app:** Install [Jest](https://jestjs.io/) (`npm install jest -D`) and set `"test": "jest"` in `package.json`; export `app` from your service file and listen in `index.js` so Jest can spin up the service cleanly without manual server startup.
 * **Testing endpoints & matchers:** Install `supertest` (`npm install supertest -D`) to mock HTTP calls (`request(app).post(...)`), use `.toBe()` for primitives/identity and `.toEqual()` / `.toMatchObject()` for objects/arrays, and negate checks with `.not`.
 * **Utilities, cookies, & coverage:** Extract helpers (random test users, registration, `validateAuth` cookie checks, and authenticated requests with `.set('Cookie', cookie)`), enable `jest.config.json` (`collectCoverage`, `coverageThreshold`), and use the VS Code Jest extension for inline test feedback.
 
+### WebSocket
+
+* **Why WebSocket exists:** Standard HTTP is strictly client-initiated request-response, making real-time updates, server notifications, and multi-user messaging awkward or inefficient compared to a persistent connection where either side can send data anytime.
+* **Handshake & full-duplex communication:** Starts as a standard HTTP request with an `Upgrade` header; if supported, the server replies with `101 Switching Protocols`, keeping the TCP connection open for simultaneous two-way (full-duplex) messaging.
+* **Statefulness & group messaging:** Unlike stateless HTTP, WebSocket servers track active connections in memory (which affects scaling with load balancers/pub-sub) and act as an intermediary to forward messages among connected peers.
+* **Client & server usage (`ws`):** Browsers connect with `new WebSocket(\`${protocol}://${window.location.host}\`)` using `onmessage` and `send()`, while Node servers using `ws` (`WebSocketServer`) handle `connection` and `message` events.
+* **Production details & security:** Supports text and binary data (`Blob` or `ArrayBuffer`), uses ping/pong heartbeats to keep idle connections alive, reports close codes (`1000` normal, `1001` going away, `1006` abnormal) for reconnection logic, and should use encrypted `wss://` in production.
+
+
+### Debugging WebSocket
+
+* **Two-sided debugging workflow:** Debug the backend Node.js server in [VS Code](https://masteryls.com/course/1a8c01d0-5e9c-4a7c-8597-55bd5159967e/topic/0a074321-6c2f-4175-847e-aac49368ba07) and the frontend client in Chrome DevTools so you can trace messages and catch logic or data issues on either side.
+* **Server setup & breakpoints:** Create `testWebSocket` with `npm init -y` and `npm install ws`, write `main.js` using `WebSocketServer` on port `3000`, place breakpoints on `ws.send` lines, and start debugging with `F5`.
+* **Client connection & Messages tab:** Open `localhost:3000` in Chrome (`F12`), connect with `new WebSocket(...)` and `onmessage`, select the WebSocket request in the **Network** tab, and inspect live traffic under the **Messages** tab.
+* **Testing live sends & removing breakpoints:** Send messages via `socket.send(...)` in the console, hit/remove server breakpoints as you step through, and send additional messages to verify continuous two-way traffic without pausing.
