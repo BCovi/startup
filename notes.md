@@ -630,3 +630,20 @@ This file represents what I have learned about web programming.
 * **MongoDB Query Syntax**: Uses JavaScript-inspired methods like `insertOne()`, `find()` (with operators like `$lt`, `$gte`, `$or`), `updateMany()` (with `$set`), and `deleteMany()`.
 * **Credential Security**: Store connection details (`hostname`, `userName`, `password`) in an external `dbConfig.json` file and add it to `.gitignore` so credentials are never committed to GitHub.
 * **Connection Verification**: Ping the database on server startup (`db.command({ ping: 1 })`) inside a `try/catch` block to catch invalid credentials or network failures immediately.
+
+## Websocket
+
+## Frontend Testing
+
+* **Why frontend testing is harder than backend testing:** UI code runs inside a browser across varying viewports and physical devices, handles asynchronous operations and network hiccups, and faces unpredictable user behavior (rapid clicking, random refreshes, multi-tab usage).
+* **Flakiness & [Selenium](https://www.selenium.dev/):** Introduced in 2004 as an early browser automation tool, but often slow and *flaky* (failing unpredictably/unreproducibly), which hurts large test suites and deployment speed.
+* **[Playwright](https://playwright.dev/):** Microsoft-backed Node.js browser automation tool designed to reduce flakiness, with VS Code integration, `playwright.config.ts` setup (`testDir`, `baseURL`, `webServer`, `npm test`), and end-to-end flow assertions (such as register, logout, duplicate register handling, and login).
+* **Cross-device testing ([BrowserStack](https://www.browserstack.com/)):** Lets you test interactively or via automation against real physical devices (iOS, Android, Mac, Windows) hosted in a data center to reproduce device-specific issues.
+
+## Backend Testing
+
+* **Why backend testing is easier than UI testing:** Service tests run without a browser and use test-driven development (TDD) so you can write tests first, guide design, and catch regressions across endpoints safely.
+* **Setup & exporting the app:** Install [Jest](https://jestjs.io/) (`npm install jest -D`) and set `"test": "jest"` in `package.json`; export `app` from your service file and listen in `index.js` so Jest can spin up the service cleanly without manual server startup.
+* **Testing endpoints & matchers:** Install `supertest` (`npm install supertest -D`) to mock HTTP calls (`request(app).post(...)`), use `.toBe()` for primitives/identity and `.toEqual()` / `.toMatchObject()` for objects/arrays, and negate checks with `.not`.
+* **Utilities, cookies, & coverage:** Extract helpers (random test users, registration, `validateAuth` cookie checks, and authenticated requests with `.set('Cookie', cookie)`), enable `jest.config.json` (`collectCoverage`, `coverageThreshold`), and use the VS Code Jest extension for inline test feedback.
+
