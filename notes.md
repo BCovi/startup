@@ -662,3 +662,10 @@ This file represents what I have learned about web programming.
 * **Server setup & breakpoints:** Create `testWebSocket` with `npm init -y` and `npm install ws`, write `main.js` using `WebSocketServer` on port `3000`, place breakpoints on `ws.send` lines, and start debugging with `F5`.
 * **Client connection & Messages tab:** Open `localhost:3000` in Chrome (`F12`), connect with `new WebSocket(...)` and `onmessage`, select the WebSocket request in the **Network** tab, and inspect live traffic under the **Messages** tab.
 * **Testing live sends & removing breakpoints:** Send messages via `socket.send(...)` in the console, hit/remove server breakpoints as you step through, and send additional messages to verify continuous two-way traffic without pausing.
+
+## WebSocket Chat
+
+* **Example app structure:** Demonstrates a multi-user React chat client and Express + `ws` backend with a layout similar to Simon and Startup (`index.html`, `main.css`, `index.jsx`, and `service/service.js`).
+* **Frontend client & UI:** `ChatClient` picks `ws` or `wss` based on `window.location.protocol`, connects to `/ws`, parses incoming JSON messages, notifies registered observers (`Conversation`), and sends payloads (`Message` / `Name` / `Chat`).
+* **Backend forwarding & keepalive:** Attaches `new WebSocketServer({ server })` to the HTTP server, forwards messages to other open `socketServer.clients` (`client !== socket && client.readyState === WebSocket.OPEN`), and runs a `10000` ms ping/pong loop to terminate dead sockets.
+* **Dev proxy & testing:** Proxies `/ws` to `ws://localhost:3000` (`ws: true`) in `vite.config.js` for local dev (not used in production), and can be tested across multiple browser windows at `http://localhost:5137` while debugging `service/index.js` in VS Code.
