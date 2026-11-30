@@ -7,6 +7,8 @@ const DB = require('./database.js');
 
 const authCookieName = 'token';
 
+const { peerProxy } = require('./peerProxy.js');
+
 // Port configuration (Startup requires port 4000)
 const port = process.argv.length > 2 ? process.argv[2] : 4000;
 
@@ -126,6 +128,9 @@ app.use((_req, res) => {
   res.sendFile('index.html', { root: 'public' });
 });
 
-app.listen(port, () => {
+// Replace the bottom app.listen(...) block in service/index.js:
+const httpService = app.listen(port, () => {
   console.log(`Nightfall backend listening on port ${port}`);
 });
+
+peerProxy(httpService);
