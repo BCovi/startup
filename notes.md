@@ -669,3 +669,9 @@ This file represents what I have learned about web programming.
 * **Frontend client & UI:** `ChatClient` picks `ws` or `wss` based on `window.location.protocol`, connects to `/ws`, parses incoming JSON messages, notifies registered observers (`Conversation`), and sends payloads (`Message` / `Name` / `Chat`).
 * **Backend forwarding & keepalive:** Attaches `new WebSocketServer({ server })` to the HTTP server, forwards messages to other open `socketServer.clients` (`client !== socket && client.readyState === WebSocket.OPEN`), and runs a `10000` ms ping/pong loop to terminate dead sockets.
 * **Dev proxy & testing:** Proxies `/ws` to `ws://localhost:3000` (`ws: true`) in `vite.config.js` for local dev (not used in production), and can be tested across multiple browser windows at `http://localhost:5137` while debugging `service/index.js` in VS Code.
+
+### Simon WebSocket
+
+* **Focused peer notifications:** Uses WebSocket for lightweight peer-to-peer notifications between users rather than heavy game state, with `peerProxy.js` (`PeerProxy`) handling HTTP-to-WebSocket upgrades, connection tracking, proxying, and ping/pong keepalives, and `src/play/gameNotifier.js` handling connecting, broadcasting, receiving, and displaying events.
+* **Local setup & dev proxy:** Clone `https://github.com/webprogramming260/simon-websocket.git`, add `dbConfig.json` alongside `database.js` (kept out of Git via `.gitignore`), and configure `/ws` (`target: 'ws://localhost:3000'`, `ws: true`) in `vite.config.js` for local development only (ignored in production).
+* **Debugging & subdomain deploy:** Debug in VS Code and browser DevTools, deploy via `./deployService.sh` with `-s simon` (such as `https://simon.nightfallapp.click`), log learnings in your startup `notes.md`, and submit the live URL.
