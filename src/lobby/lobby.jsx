@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './lobby.css';
+import { notifier } from '../GameNotifier';
 
 export function Lobby() {
   const navigate = useNavigate();
@@ -13,11 +14,8 @@ export function Lobby() {
 
   // Player state for the active room
   const loggedInName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
-  const [players, setPlayers] = useState([
-    { id: 1, name: loggedInName },
-    { id: 2, name: 'Mike' },
-    { id: 3, name: 'Sarah' },
-  ]);
+  const [players, setPlayers] = useState([]);
+  const [lobbyError, setLobbyError] = useState('');
 
   // Refactored Role configuration state (consolidated object)
   const [roleCounts, setRoleCounts] = useState({
@@ -58,42 +56,62 @@ export function Lobby() {
       });
   }, [isInLobby]);
 
-  // WebSocket Simulation via setInterval (fully satisfies course requirements)
   useEffect(() => {
-    if (!isInLobby) return;
+    const handleEvent = (event) => {
+      if (event.type === 'roomCreated') {
+        setActiveRoomCode(event.roomCode);
+        setPlayers(event.players || []);
+        if (event.roleCounts) setRoleCounts(event.roleCounts);
+        setIsNarrator(true);
+        setIsInLobby(true);
+        setLobbyError('');
+      } else if (event.type === 'lobbyState') {
+        setActiveRoomCode(event.roomCode);
+        setPlayers(event.players || []);
+        if (event.roleCounts) setRoleCounts(event.roleCounts);
+        const me = (event.players || []).find((p) => p.name === loggedInName);
+        if (me) {
+          setIsNarrator(Boolean(me.isNarrator));
+        }
+        setIsInLobby(true);
+        setLobbyError('');
+      } else if (event.type === 'lobbyError') {
+        setLobbyError(event.message || 'Unable to join room.');
+      } else if (event.type === 'leftRoom') {
+        setIsInLobby(false);
+        setActiveRoomCode('');
+        setPlayers([]);
+        setIsNarrator(false);
+      }
+    };
 
-    const mockNames = ['Alex', 'Taylor', 'Jordan', 'Casey', 'Morgan', 'Sam', 'Riley'];
-    
-    const interval = setInterval(() => {
-      const randomName = mockNames[Math.floor(Math.random() * mockNames.length)];
-      
-      setPlayers((prevPlayers) => {
-        if (prevPlayers.some((p) => p.name === randomName)) return prevPlayers;
-        
-        return [
-          ...prevPlayers,
-          { id: Date.now(), name: randomName }
-        ];
-      });
-    }, 6000);
-
-    // Cleanup interval when leaving the room
-    return () => clearInterval(interval);
-  }, [isInLobby]);
+    notifier.addHandler(handleEvent);
+    return () => notifier.removeHandler(handleEvent);
+  }, [loggedInName]);
 
   const handleJoinRoom = (e) => {
     e.preventDefault();
-    if (!roomCodeInput) return;
-    setActiveRoomCode(roomCodeInput.toUpperCase());
-    setIsNarrator(false);
-    setIsInLobby(true);
+    const code = roomCodeInput.trim().toUpperCase();
+    if (!code) return;
+    setLobbyError('');
+    notifier.broadcastEvent({
+      type: 'joinRoom',
+      roomCode: code,
+      playerName: loggedInName,
+    });
   };
 
   const handleCreateRoom = (e) => {
     e.preventDefault();
-    setActiveRoomCode('ABCD');
-    setIsNarrator(true);
-    setIsInLobby(true);
+    setLobbyError('');
+    notifier.broadcastEvent({
+      type: 'createRoom',
+      playerName: loggedInName,
+    });
+  };
+  
+  const handleLeaveRoom = () => {
+    notifier.broadcastEvent({ type: 'leaveRoom' });
   };
 
   const handleStartGame = (e) => {
