@@ -109,11 +109,15 @@ export function Lobby() {
       playerName: loggedInName,
     });
   };
-  
+
   const handleLeaveRoom = () => {
     notifier.broadcastEvent({ type: 'leaveRoom' });
+    // Reset local lobby state immediately too so the user never gets stuck
+    setIsInLobby(false);
+    setActiveRoomCode('');
+    setPlayers([]);
+    setIsNarrator(false);
   };
-
   const handleStartGame = (e) => {
     e.preventDefault();
     if (hasRoleMismatch) return; // 🛑 Guard navigation if counts don't match
@@ -153,6 +157,11 @@ export function Lobby() {
                       required
                     />
                   </div>
+                  {lobbyError && (
+                    <div className="alert alert-danger py-2 px-3 small mt-2 mb-0" role="alert">
+                      {lobbyError}
+                    </div>
+                  )}
                 </div>
                 <form onSubmit={handleJoinRoom}>
                   <button type="submit" className="btn btn-primary w-100 fw-semibold py-2">Join Room</button>
@@ -191,7 +200,7 @@ export function Lobby() {
               "{whisper}"
             </div>
 
-            <button className="btn btn-outline-secondary btn-sm mt-3" onClick={() => setIsInLobby(false)}>
+            <button className="btn btn-outline-secondary btn-sm mt-3" onClick={handleLeaveRoom}>
               Leave Room
             </button>
           </div>
