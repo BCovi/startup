@@ -26,16 +26,26 @@ export function Lobby() {
   });
 
   // Calculate total roles selected dynamically from the object values
-  const totalRoles = Object.values(roleCounts).reduce((acc, count) => acc + count, 0);
-  const hasRoleMismatch = totalRoles !== players.length;
+  const playingPlayers = players.filter((p) => !p.isNarrator);
+  const totalRoles = roleCounts.mafia + roleCounts.doctor + roleCounts.detective + roleCounts.villager;
+  const hasRoleMismatch = playingPlayers.length === 0 || totalRoles !== playingPlayers.length;
 
-  // Generic handler to update role counts with min/max bounds
   const handleCountChange = (role, delta, min, max) => {
-    setRoleCounts(prev => ({
+  setRoleCounts((prev) => {
+    const nextCounts = {
       ...prev,
-      [role]: Math.max(min, Math.min(max, prev[role] + delta))
-    }));
-  };
+      [role]: Math.max(min, Math.min(max, prev[role] + delta)),
+    };
+    if (isNarrator && activeRoomCode) {
+      notifier.broadcastEvent({
+        type: 'updateRoleCounts',
+        roomCode: activeRoomCode,
+        roleCounts: nextCounts,
+      });
+    }
+    return nextCounts;
+  });
+};
   
   // Third-party API state for the lobby whisper
   const [whisper, setWhisper] = useState('Listening for whispers from the dark...');
@@ -82,6 +92,18 @@ export function Lobby() {
         setActiveRoomCode('');
         setPlayers([]);
         setIsNarrator(false);
+      } else if (event.type === 'gameStart') {
+        const roomPlayers = event.players || [];
+        const roomRoles = event.roleCounts || roleCounts;
+        const amNarrator = event.narratorName === loggedInName;
+        navigate('/game', {
+          state: {
+            roomCode: event.roomCode || activeRoomCode,
+            isNarrator: amNarrator,
+            players: roomPlayers,
+            roleCounts: roomRoles,
+          },
+        });
       }
     };
 
@@ -120,15 +142,10 @@ export function Lobby() {
   };
   const handleStartGame = (e) => {
     e.preventDefault();
-    if (hasRoleMismatch) return; // 🛑 Guard navigation if counts don't match
-
-    navigate('/game', {
-      state: {
-        roomCode: activeRoomCode,
-        isNarrator: isNarrator,
-        players: players,
-        roleCounts: roleCounts,
-      },
+    if (hasRoleMismatch || !isNarrator) return;
+    notifier.broadcastEvent({
+      type: 'startGame',
+      roomCode: activeRoomCode,
     });
   };
 
@@ -250,7 +267,7 @@ export function Lobby() {
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="small text-white-50 mb-0">Select Role Quantities</span>
                     <span className={`small fw-bold ${hasRoleMismatch ? 'text-warning' : 'text-success'}`}>
-                      Total: {totalRoles} / {players.length} Players
+                      Total: {totalRoles} / {playingPlayers.length} Players
                     </span>
                   </div>
 
