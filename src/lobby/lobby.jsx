@@ -226,7 +226,6 @@ export function Lobby() {
           <div id="live-players" className="card shadow-sm border-secondary mb-5">
             <div className="card-header border-secondary text-center py-3">
               <h3 className="h4 mb-1">Connected Players ({players.length})</h3>
-              <p className="text-white-50 small mb-0">(WebSocket Simulation Active via setInterval)</p>
             </div>
             
             <ul className="list-group list-group-flush fs-5">
