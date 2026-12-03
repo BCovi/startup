@@ -53,9 +53,9 @@ export function Game() {
   const [winner, setWinner] = useState(null);
 
   const roomCode = lobbyData.roomCode || '8492';
-  const allPlayers = lobbyData.players
-    ? lobbyData.players.map((p) => p.name)
-    : ['John', 'Sarah', 'Mike'];
+  const allPlayers = (lobbyData.players || [])
+    .filter((p) => !p.isNarrator)
+    .map((p) => p.name);
   const roleCounts = lobbyData.roleCounts || { mafia: 1, doctor: 1, detective: 0, villager: 1 };
   const loggedInName = localStorage.getItem('userName')?.split('@')[0];
   const currentPlayerName = allPlayers.includes(loggedInName) ? loggedInName : allPlayers[0];
