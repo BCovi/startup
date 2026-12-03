@@ -193,30 +193,6 @@ const saveGameResult = async (winningTeam) => {
 
   return (
     <main className="container-fluid flex-grow-1">
-      {/* Quick Test Toggle for Grading / Development */}
-      <div className="bg-dark border border-secondary rounded p-2 mb-3 d-flex justify-content-between align-items-center">
-        <span className="small text-white-50">🧪 Quick View Toggle (for testing):</span>
-        <div>
-          <button 
-            className={`btn btn-sm me-2 ${!isNarrator && !isDead ? 'btn-light fw-bold' : 'btn-outline-secondary'}`}
-            onClick={() => { setIsNarrator(false); setEliminatedPlayers([]); setWinner(null); }}
-          >
-            👤 Alive Player View
-          </button>
-          <button 
-            className={`btn btn-sm me-2 ${isNarrator ? 'btn-warning fw-bold' : 'btn-outline-secondary'}`}
-            onClick={() => setIsNarrator(true)}
-          >
-            📋 Narrator View
-          </button>
-          <button 
-            className={`btn btn-sm ${!isNarrator && isDead ? 'btn-danger fw-bold' : 'btn-outline-secondary'}`}
-            onClick={() => { setIsNarrator(false); setEliminatedPlayers(['You']); }}
-          >
-            💀 Dead Player View
-          </button>
-        </div>
-      </div>
 
       {/* GAME OVER BANNER */}
       {winner && (
