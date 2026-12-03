@@ -47,8 +47,6 @@ export function Game() {
   const [phase, setPhase] = useState('Day Phase ☀️');
   const [role, setRole] = useState(null);
   const [isRevealed, setIsRevealed] = useState(false);
-  const [seerTarget, setSeerTarget] = useState('');
-  const [seerResult, setSeerResult] = useState('');
   const [eliminateTarget, setEliminateTarget] = useState('');
   const [eliminatedNotice, setEliminatedNotice] = useState('');
   const [eliminatedPlayers, setEliminatedPlayers] = useState([]);
@@ -149,23 +147,6 @@ const saveGameResult = async (winningTeam) => {
     if (votingClosed || userVote) return;
     setVotes(prev => ({ ...prev, [target]: prev[target] + 1 }));
     setUserVote(target);
-  };
-
-  const handleInspect = () => {
-    if (!seerTarget) return;
-
-    // Look up their real dealt role from our dynamic playerRoles map
-    const targetRoleName = playerRoles[seerTarget] || 'Villager';
-    
-    const ROLE_ICONS = {
-      Werewolf: '🐺',
-      Seer: '🔮',
-      Doctor: '🩺',
-      Villager: '🙋'
-    };
-
-    const icon = ROLE_ICONS[targetRoleName] || '🙋';
-    setSeerResult(`${seerTarget} is a ${targetRoleName} ${icon}`);
   };
 
   const handleEliminate = () => {
@@ -391,31 +372,6 @@ const saveGameResult = async (winningTeam) => {
 
           <h3 className="h5 mb-3 mt-4 border-bottom border-secondary pb-2">Manual Actions</h3>
           
-          <form onSubmit={(e) => { e.preventDefault(); handleInspect(); }} className="mb-3">
-            <label htmlFor="seer-check" className="form-label text-white-50 small">Seer Investigation:</label>
-            <div className="input-group">
-              <select 
-                id="seer-check" 
-                className="form-select bg-dark text-light border-secondary" 
-                value={seerTarget}
-                onChange={(e) => setSeerTarget(e.target.value)}
-              >
-                <option value="">Select target player...</option>
-                {allPlayers
-                  .filter(player => !eliminatedPlayers.includes(player))
-                  .map(player => (
-                    <option key={player} value={player}>{player}</option>
-                  ))}
-              </select>
-              <button type="submit" className="btn btn-info fw-bold px-4">Inspect Role</button>
-            </div>
-          </form>
-
-          {seerResult && (
-            <div className="alert alert-info py-2 px-3 small mb-4" role="alert">
-              <em>{seerResult}</em>
-            </div>
-          )}
 
           <form onSubmit={(e) => { e.preventDefault(); handleEliminate(); }}>
             <label htmlFor="kill-player" className="form-label text-white-50 small">Eliminate Player:</label>
