@@ -102,6 +102,8 @@ export function Lobby() {
             isNarrator: amNarrator,
             players: roomPlayers,
             roleCounts: roomRoles,
+            yourRole: event.yourRole || null,
+            assignedRoles: event.assignedRoles || null,
           },
         });
       }

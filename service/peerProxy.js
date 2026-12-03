@@ -17,6 +17,30 @@ function generateRoomCode(rooms) {
   return code;
 }
 
+function buildRoleDeck(roleCounts = {}) {
+  const deck = [];
+  const entries = [
+    ['mafia', Number(roleCounts.mafia || 0)],
+    ['doctor', Number(roleCounts.doctor || 0)],
+    ['detective', Number(roleCounts.detective || 0)],
+    ['villager', Number(roleCounts.villager || 0)],
+  ];
+
+  for (const [role, count] of entries) {
+    for (let i = 0; i < count; i++) {
+      deck.push(role);
+    }
+  }
+
+  // Fisher-Yates shuffle
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [deck[i], deck[j]] = [deck[j], deck[i]];
+  }
+
+  return deck;
+}
+
 function peerProxy(httpServer) {
   const socketServer = new WebSocketServer({ server: httpServer });
   const rooms = new Map();
@@ -174,35 +198,55 @@ function peerProxy(httpServer) {
         }
 
         if (msg.type === 'startGame') {
-          const room = rooms.get(socket.roomCode);
-          if (!room) return;
-          if (room.narratorName !== socket.playerName) return;
+            const room = rooms.get(socket.roomCode);
+            if (!room) return;
+            if (room.narratorName !== socket.playerName) return;
 
-          const playingCount = room.players.filter((p) => !p.isNarrator).length;
-          const totalRoles = Object.values(room.roleCounts).reduce(
-            (sum, count) => sum + Number(count || 0),
-            0
-          );
-
-          if (playingCount === 0 || totalRoles !== playingCount) {
-            socket.send(
-              JSON.stringify({
-                type: 'lobbyError',
-                message: `Total roles (${totalRoles}) must match playing players (${playingCount}) to start.`,
-              })
+            // Exclude the Narrator so only playing participants get dealt a role
+            const playingPlayers = room.players.filter((p) => !p.isNarrator);
+            const totalRoles = Object.values(room.roleCounts).reduce(
+                (sum, count) => sum + Number(count || 0),
+                0
             );
-            return;
-          }
 
-          room.started = true;
-          broadcastToRoom(room.roomCode, {
-            type: 'gameStart',
-            roomCode: room.roomCode,
-            narratorName: room.narratorName,
-            players: room.players,
-            roleCounts: room.roleCounts,
-          });
-          return;
+            if (playingPlayers.length === 0 || totalRoles !== playingPlayers.length) {
+                socket.send(
+                JSON.stringify({
+                    type: 'lobbyError',
+                    message: `Total roles (${totalRoles}) must match playing players (${playingPlayers.length}) to start.`,
+                })
+                );
+                return;
+            }
+
+            // Deal shuffled roles only to non-narrator players
+            const deck = buildRoleDeck(room.roleCounts);
+            const assignedRoles = {};
+            playingPlayers.forEach((player, idx) => {
+                assignedRoles[player.name] = deck[idx];
+            });
+
+            room.assignedRoles = assignedRoles;
+            room.started = true;
+
+            // Send each client in the room only the role info they are allowed to see
+            socketServer.clients.forEach((client) => {
+                if (client.readyState === 1 && client.roomCode === room.roomCode) {
+                const isNarratorClient = client.playerName === room.narratorName;
+                client.send(
+                    JSON.stringify({
+                    type: 'gameStart',
+                    roomCode: room.roomCode,
+                    narratorName: room.narratorName,
+                    players: room.players,
+                    roleCounts: room.roleCounts,
+                    yourRole: isNarratorClient ? null : (assignedRoles[client.playerName] || null),
+                    assignedRoles: isNarratorClient ? assignedRoles : undefined,
+                    })
+                );
+                }
+            });
+            return;
         }
 
       } catch (err) {

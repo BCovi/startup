@@ -2,6 +2,43 @@ import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import './game.css';
 
+const ROLE_DETAILS = {
+  Werewolf: {
+    name: 'Werewolf',
+    icon: '🐺',
+    color: 'text-danger',
+    goal: 'Eliminate the town without getting caught.',
+  },
+  Doctor: {
+    name: 'Doctor',
+    icon: '🩺',
+    color: 'text-success',
+    goal: 'Protect one player each night from attack.',
+  },
+  Seer: {
+    name: 'Seer',
+    icon: '🔮',
+    color: 'text-info',
+    goal: 'Inspect one player each night to learn their role.',
+  },
+  Villager: {
+    name: 'Villager',
+    icon: '🙋',
+    color: 'text-light',
+    goal: 'Find and vote out all Werewolves.',
+  },
+};
+
+function toRoleName(rawRole) {
+  if (!rawRole) return null;
+  const normalized = String(rawRole).trim().toLowerCase();
+  if (normalized === 'mafia' || normalized === 'werewolf') return 'Werewolf';
+  if (normalized === 'doctor') return 'Doctor';
+  if (normalized === 'detective' || normalized === 'seer') return 'Seer';
+  if (normalized === 'villager') return 'Villager';
+  return ROLE_DETAILS[rawRole] ? rawRole : null;
+}
+
 export function Game() {
   const location = useLocation();
   const lobbyData = location.state || {};
@@ -25,27 +62,12 @@ export function Game() {
   const loggedInName = localStorage.getItem('userName')?.split('@')[0];
   const currentPlayerName = allPlayers.includes(loggedInName) ? loggedInName : allPlayers[0];
 
-  // Build the role deck from lobby roleCounts, shuffle it, and assign 1-to-1 to allPlayers
-  const [playerRoles] = useState(() => {
-    const deck = [
-      ...Array(roleCounts.mafia || 0).fill('Werewolf'),
-      ...Array(roleCounts.doctor || 0).fill('Doctor'),
-      ...Array(roleCounts.detective || 0).fill('Seer'),
-      ...Array(roleCounts.villager || 0).fill('Villager'),
-    ];
-    while (deck.length < allPlayers.length) deck.push('Villager');
+  const playerRoles = Object.fromEntries(
+    Object.entries(lobbyData.assignedRoles || {})
+      .map(([playerName, rawRole]) => [playerName, toRoleName(rawRole)])
+      .filter(([, roleName]) => Boolean(roleName))
+  );
 
-    for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [deck[i], deck[j]] = [deck[j], deck[i]];
-    }
-
-    const dealt = {};
-    allPlayers.forEach((name, idx) => {
-      dealt[name] = deck[idx];
-    });
-    return dealt;
-  });
   const alivePlayers = allPlayers.filter(player => !eliminatedPlayers.includes(player));
   const isDead = eliminatedPlayers.includes('You') || eliminatedPlayers.includes(currentPlayerName);
   // Voting states (dynamically initialized for all lobby players)
@@ -163,17 +185,11 @@ const saveGameResult = async (winningTeam) => {
 
   // Randomly assign a role on initial component mount
   useEffect(() => {
-    const roles = [
-      { name: 'Werewolf', icon: '🐺', color: 'text-danger', goal: 'Eliminate the town without getting caught.' },
-      { name: 'Seer', icon: '🔮', color: 'text-info', goal: 'Inspect one player each night to learn their role.' },
-      { name: 'Doctor', icon: '🩺', color: 'text-success', goal: 'Protect one player each night from attack.' },
-      { name: 'Villager', icon: '🙋', color: 'text-light', goal: 'Find and vote out all Werewolves.' }
-    ];
-    const loggedInName = localStorage.getItem('userName')?.split('@')[0];
-    const myName = allPlayers.includes(loggedInName) ? loggedInName : allPlayers[0];
-    const myDealtRoleName = playerRoles[myName] || 'Villager';
-    setRole(roles.find((r) => r.name === myDealtRoleName) || roles[3]);
-  }, []);
+    const serverRoleName = toRoleName(lobbyData.yourRole);
+    if (serverRoleName) {
+      setRole(ROLE_DETAILS[serverRoleName]);
+    }
+  }, [lobbyData.yourRole]);
 
   return (
     <main className="container-fluid flex-grow-1">
@@ -374,6 +390,28 @@ const saveGameResult = async (winningTeam) => {
               </button>
             </div>
           </div>
+
+          {Object.keys(playerRoles).length > 0 && (
+            <div className="mb-4 p-3 rounded border border-secondary bg-black bg-opacity-40">
+              <h3 className="h6 text-uppercase text-white-50 mb-2">Dealt Roles</h3>
+              <ul className="list-group list-group-flush">
+                {Object.entries(playerRoles).map(([playerName, roleName]) => {
+                  const info = ROLE_DETAILS[roleName] || ROLE_DETAILS.Villager;
+                  return (
+                    <li
+                      key={playerName}
+                      className="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center px-0 py-1 small"
+                    >
+                      <span>{playerName}</span>
+                      <span className={`fw-bold ${info.color}`}>
+                        {info.name} {info.icon}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           <h3 className="h5 mb-3 mt-4 border-bottom border-secondary pb-2">Manual Actions</h3>
           
