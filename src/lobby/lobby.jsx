@@ -109,7 +109,7 @@ export function Lobby() {
 
     notifier.addHandler(handleEvent);
     return () => notifier.removeHandler(handleEvent);
-  }, [loggedInName]);
+  }, [loggedInName, navigate, roleCounts, activeRoomCode]);
 
   const handleJoinRoom = (e) => {
     e.preventDefault();
@@ -231,7 +231,7 @@ export function Lobby() {
             
             <ul className="list-group list-group-flush fs-5">
               {players.map((player, index) => {
-                const isHost = index === 0;
+                const isHost = Boolean(player.isNarrator);
                 return (
                   <li key={player.id} className="list-group-item bg-transparent text-light py-3 border-secondary d-flex align-items-center justify-content-between">
                     <div className="d-flex align-items-center">
@@ -245,11 +245,11 @@ export function Lobby() {
                       />
                       <div>
                         <span className="fw-semibold">{player.name}</span>
-                        {isHost && <span className="badge bg-success ms-2">{isNarrator ? 'Narrator' : 'Host'}</span>}
+                        {player.isNarrator && <span className="badge bg-success ms-2">Narrator</span>}
                       </div>
                     </div>
                     <div>
-                      {isHost && <span className="fs-4">👑</span>}
+                      {player.isNarrator && <span className="fs-4">👑</span>}
                     </div>
                   </li>
                 );
@@ -396,7 +396,7 @@ export function Lobby() {
                 {/* Validation Warning / Info Message */}
                 {hasRoleMismatch && (
                   <div className="alert alert-warning py-1 px-2 small text-center mb-2" role="alert">
-                    ⚠️ Total roles ({totalRoles}) must match players ({players.length})!
+                    ⚠️ Total roles ({totalRoles}) must match players ({playingPlayers.length})!
                   </div>
                 )}
 
