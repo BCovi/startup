@@ -150,6 +150,61 @@ function peerProxy(httpServer) {
           removeSocketFromRoom(socket);
           socket.send(JSON.stringify({ type: 'leftRoom' }));
         }
+
+        if (msg.type === 'updateRoleCounts') {
+          const room = rooms.get(socket.roomCode);
+          if (!room || room.started) return;
+          if (room.narratorName !== socket.playerName) return;
+
+          room.roleCounts = {
+            mafia: Number(msg.roleCounts?.mafia ?? room.roleCounts.mafia),
+            doctor: Number(msg.roleCounts?.doctor ?? room.roleCounts.doctor),
+            detective: Number(msg.roleCounts?.detective ?? room.roleCounts.detective),
+            villager: Number(msg.roleCounts?.villager ?? room.roleCounts.villager),
+          };
+
+          broadcastToRoom(room.roomCode, {
+            type: 'lobbyState',
+            roomCode: room.roomCode,
+            narratorName: room.narratorName,
+            players: room.players,
+            roleCounts: room.roleCounts,
+          });
+          return;
+        }
+
+        if (msg.type === 'startGame') {
+          const room = rooms.get(socket.roomCode);
+          if (!room) return;
+          if (room.narratorName !== socket.playerName) return;
+
+          const playingCount = room.players.filter((p) => !p.isNarrator).length;
+          const totalRoles = Object.values(room.roleCounts).reduce(
+            (sum, count) => sum + Number(count || 0),
+            0
+          );
+
+          if (playingCount === 0 || totalRoles !== playingCount) {
+            socket.send(
+              JSON.stringify({
+                type: 'lobbyError',
+                message: `Total roles (${totalRoles}) must match playing players (${playingCount}) to start.`,
+              })
+            );
+            return;
+          }
+
+          room.started = true;
+          broadcastToRoom(room.roomCode, {
+            type: 'gameStart',
+            roomCode: room.roomCode,
+            narratorName: room.narratorName,
+            players: room.players,
+            roleCounts: room.roleCounts,
+          });
+          return;
+        }
+
       } catch (err) {
         console.error('Invalid WS JSON:', err.message);
       }
