@@ -24,13 +24,18 @@ class GameNotifier {
     };
   }
 
-  broadcastEvent(event) {
+  broadcastEvent(eventOrType, payload = {}) {
+    const message =
+      typeof eventOrType === 'string'
+        ? { type: eventOrType, ...payload }
+        : { ...eventOrType, ...payload };
+
     if (this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(event));
+      this.socket.send(JSON.stringify(message));
     } else {
       this.socket.addEventListener(
         'open',
-        () => this.socket.send(JSON.stringify(event)),
+        () => this.socket.send(JSON.stringify(message)),
         { once: true }
       );
     }

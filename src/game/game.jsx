@@ -101,29 +101,36 @@ export function Game() {
   };
 
   // Win condition checker
-  const checkWinCondition = (currentEliminated) => {
-    const allPlayerRoles = {
-      ...playerRoles,
-      You: role?.name
-    };
+  const checkWinCondition = (currentEliminated = []) => {
+    const combinedRoles = { ...playerRoles };
+    if (currentPlayerName && role?.name) {
+      combinedRoles[currentPlayerName] = role.name;
+    }
 
-    // Check alive Werewolves
-    const werewolves = Object.keys(allPlayerRoles).filter(p => allPlayerRoles[p] === 'Werewolf');
-    const aliveWerewolves = werewolves.filter(w => w === 'You' ? !currentEliminated.includes('You') : !currentEliminated.includes(w));
+    const roleEntries = Object.entries(combinedRoles);
+    if (roleEntries.length === 0) return;
 
-    if (aliveWerewolves.length === 0) {
+    const werewolves = roleEntries
+      .filter(([, r]) => r === 'Werewolf')
+      .map(([name]) => name);
+    const aliveWerewolves = werewolves.filter(
+      (w) => !currentEliminated.includes(w)
+    );
+
+    if (werewolves.length > 0 && aliveWerewolves.length === 0) {
       setWinner('Town 🏆 (All Werewolves eliminated!)');
       saveGameResult('Town');
       return;
     }
 
-    // Check alive Town members
-    const aliveTown = Object.keys(allPlayerRoles).filter(p => allPlayerRoles[p] !== 'Werewolf' && (p === 'You' ? !currentEliminated.includes('You') : !currentEliminated.includes(p)));
+    const town = roleEntries
+      .filter(([, r]) => r !== 'Werewolf')
+      .map(([name]) => name);
+    const aliveTown = town.filter((t) => !currentEliminated.includes(t));
 
-    if (aliveWerewolves.length >= aliveTown.length) {
+    if (aliveWerewolves.length > 0 && aliveWerewolves.length >= aliveTown.length) {
       setWinner('Werewolves 🐺 (They have overtaken the town!)');
       saveGameResult('Werewolves');
-      return;
     }
   };
 
