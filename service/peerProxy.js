@@ -41,6 +41,16 @@ function buildRoleDeck(roleCounts = {}) {
   return deck;
 }
 
+function createInitialVotes(players = [], eliminatedPlayers = []) {
+  const votes = { Skip: 0 };
+  for (const player of players) {
+    if (!player.isNarrator && !eliminatedPlayers.includes(player.name)) {
+      votes[player.name] = 0;
+    }
+  }
+  return votes;
+}
+
 function peerProxy(httpServer) {
   const socketServer = new WebSocketServer({ server: httpServer });
   const rooms = new Map();
@@ -228,6 +238,12 @@ function peerProxy(httpServer) {
 
             room.assignedRoles = assignedRoles;
             room.started = true;
+            room.phase = 'Day Phase ☀️';
+            room.votingOpen = false;
+            room.eliminatedPlayers = [];
+            room.eliminatedNotice = '';
+            room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
+            room.votersThisRound = [];
 
             // Send each client in the room only the role info they are allowed to see
             socketServer.clients.forEach((client) => {
@@ -248,6 +264,125 @@ function peerProxy(httpServer) {
             });
             return;
         }
+        
+        if (msg.type === 'setPhase') {
+            const room = rooms.get(socket.roomCode);
+            if (!room || !room.started) return;
+            if (room.narratorName !== socket.playerName) return;
+
+            const nextPhase = msg.phase === 'Night Phase 🌙' ? 'Night Phase 🌙' : 'Day Phase ☀️';
+            room.phase = nextPhase;
+
+            if (nextPhase === 'Night Phase 🌙') {
+                room.votingOpen = false;
+                room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
+                room.votersThisRound = [];
+            }
+
+            broadcastToRoom(room.roomCode, {
+                type: 'gameState',
+                roomCode: room.roomCode,
+                phase: room.phase,
+                votingOpen: room.votingOpen,
+                votes: room.votes,
+                eliminatedPlayers: room.eliminatedPlayers,
+                eliminatedNotice: room.eliminatedNotice,
+            });
+            return;
+            }
+
+            if (msg.type === 'setVotingOpen') {
+            const room = rooms.get(socket.roomCode);
+            if (!room || !room.started) return;
+            if (room.narratorName !== socket.playerName) return;
+            if (!String(room.phase || '').includes('Day')) return;
+
+            const nextVotingOpen = Boolean(msg.votingOpen);
+            room.votingOpen = nextVotingOpen;
+            if (nextVotingOpen) {
+                room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
+                room.votersThisRound = [];
+            }
+
+            broadcastToRoom(room.roomCode, {
+                type: 'gameState',
+                roomCode: room.roomCode,
+                phase: room.phase,
+                votingOpen: room.votingOpen,
+                votes: room.votes,
+                eliminatedPlayers: room.eliminatedPlayers,
+                eliminatedNotice: room.eliminatedNotice,
+            });
+            return;
+            }
+
+            if (msg.type === 'castVote') {
+            const room = rooms.get(socket.roomCode);
+            if (!room || !room.started) return;
+            if (!String(room.phase || '').includes('Day') || !room.votingOpen) return;
+
+            const voter = socket.playerName;
+            const isPlayingPlayer = room.players.some((p) => p.name === voter && !p.isNarrator);
+            if (!isPlayingPlayer) return;
+            if (room.eliminatedPlayers.includes(voter)) return;
+            if (room.votersThisRound.includes(voter)) return;
+
+            const target = msg.target;
+            const aliveTargets = room.players
+                .filter((p) => !p.isNarrator && !room.eliminatedPlayers.includes(p.name))
+                .map((p) => p.name);
+
+            if (target !== 'Skip' && !aliveTargets.includes(target)) return;
+
+            room.votersThisRound.push(voter);
+            room.votes[target] = (room.votes[target] || 0) + 1;
+
+            socket.send(
+                JSON.stringify({
+                type: 'voteAccepted',
+                target,
+                })
+            );
+
+            broadcastToRoom(room.roomCode, {
+                type: 'gameState',
+                roomCode: room.roomCode,
+                phase: room.phase,
+                votingOpen: room.votingOpen,
+                votes: room.votes,
+                eliminatedPlayers: room.eliminatedPlayers,
+                eliminatedNotice: room.eliminatedNotice,
+            });
+            return;
+            }
+
+            if (msg.type === 'eliminatePlayer') {
+            const room = rooms.get(socket.roomCode);
+            if (!room || !room.started) return;
+            if (room.narratorName !== socket.playerName) return;
+
+            const target = msg.target;
+            const isValidPlayer = room.players.some((p) => p.name === target && !p.isNarrator);
+            if (!target || !isValidPlayer) return;
+
+            if (!room.eliminatedPlayers.includes(target)) {
+                room.eliminatedPlayers = [...room.eliminatedPlayers, target];
+            }
+            room.eliminatedNotice = `${target} has been eliminated from the village.`;
+            room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
+
+            broadcastToRoom(room.roomCode, {
+                type: 'gameState',
+                roomCode: room.roomCode,
+                phase: room.phase,
+                votingOpen: room.votingOpen,
+                votes: room.votes,
+                eliminatedPlayers: room.eliminatedPlayers,
+                eliminatedNotice: room.eliminatedNotice,
+            });
+            return;
+        }
+
 
       } catch (err) {
         console.error('Invalid WS JSON:', err.message);

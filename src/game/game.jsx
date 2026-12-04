@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import './game.css';
+import { notifier } from '../GameNotifier';
 
 const ROLE_DETAILS = {
   Werewolf: {
@@ -52,7 +53,7 @@ export function Game() {
   const [eliminatedPlayers, setEliminatedPlayers] = useState([]);
   const [winner, setWinner] = useState(null);
 
-  const roomCode = lobbyData.roomCode || '8492';
+  const roomCode = lobbyData.roomCode || '';
   const allPlayers = (lobbyData.players || [])
     .filter((p) => !p.isNarrator)
     .map((p) => p.name);
@@ -81,7 +82,7 @@ export function Game() {
   const [votingOpen, setVotingOpen] = useState(false);
   const [votingClosed, setVotingClosed] = useState(false);
 
-const saveGameResult = async (winningTeam) => {
+  const saveGameResult = async (winningTeam) => {
     console.log('Triggering saveGameResult:', winningTeam, role?.name);
     if (!role?.name) return;
     const isWerewolf = role.name === 'Werewolf';
@@ -142,27 +143,64 @@ const saveGameResult = async (winningTeam) => {
     setIsRevealed(false);
   };
 
-  // Voting handler
+  // Voting handler (sends vote to server; live tally comes back via gameState)
   const handleVote = (target) => {
-    if (votingClosed || userVote) return;
-    setVotes(prev => ({ ...prev, [target]: prev[target] + 1 }));
+    if (!votingOpen || userVote || isNarrator || isDead) return;
     setUserVote(target);
+    notifier.broadcastEvent('castVote', {
+      roomCode,
+      target,
+    });
   };
 
   const handleEliminate = () => {
-    if (!eliminateTarget) return;
-    setEliminatedNotice(`⚡ ${eliminateTarget} has been eliminated from the game!`);
-    
-    const updatedEliminated = [...eliminatedPlayers, eliminateTarget];
-    if (!eliminatedPlayers.includes(eliminateTarget)) {
-      setEliminatedPlayers(updatedEliminated);
-    }
-
-    // Evaluate if game is over
-    checkWinCondition(updatedEliminated);
-    
+    if (!eliminateTarget || !isNarrator) return;
+    notifier.broadcastEvent('eliminatePlayer', {
+      roomCode,
+      target: eliminateTarget,
+    });
     setEliminateTarget('');
   };
+
+  useEffect(() => {
+    const handleGameEvent = (event) => {
+      if (!event || !event.type) return;
+
+      if (event.type === 'gameState') {
+        if (roomCode && event.roomCode && event.roomCode !== roomCode) return;
+
+        if (typeof event.phase === 'string') {
+          setPhase(event.phase);
+          if (event.phase === 'Night Phase 🌙') {
+            setUserVote(null);
+          }
+        }
+        if (typeof event.votingOpen === 'boolean') {
+          setVotingOpen(event.votingOpen);
+          if (event.votingOpen) {
+            setUserVote(null);
+          }
+        }
+        if (event.votes && typeof event.votes === 'object') {
+          setVotes(event.votes);
+        }
+        if (Array.isArray(event.eliminatedPlayers)) {
+          setEliminatedPlayers(event.eliminatedPlayers);
+          checkWinCondition(event.eliminatedPlayers);
+        }
+        if (typeof event.eliminatedNotice === 'string') {
+          setEliminatedNotice(event.eliminatedNotice);
+        }
+      } else if (event.type === 'voteAccepted') {
+        setUserVote(event.target || null);
+      }
+    };
+
+    notifier.addHandler(handleGameEvent);
+    return () => {
+      notifier.removeHandler(handleGameEvent);
+    };
+  }, [roomCode]);
 
   // Randomly assign a role on initial component mount
   useEffect(() => {
@@ -302,31 +340,33 @@ const saveGameResult = async (winningTeam) => {
           <div>
             <div className="fw-bold text-uppercase small mb-2 text-white-50">Phase Actions</div>
             <div className="d-grid gap-2 mb-4">
-              <button 
-                type="button" 
-                className={`py-2 fw-bold btn ${phase.includes('Day') ? 'btn-outline-info border-3 shadow-sm' : 'btn-outline-info opacity-75'}`}
+              <button
+                type="button"
+                className="btn btn-outline-info btn-sm"
                 onClick={() => {
                   setPhase('Night Phase 🌙');
                   setVotingOpen(false);
                   setUserVote(null);
-                  setVotes(() => {
-                    const initial = { Skip: 0 };
-                    allPlayers.forEach((name) => {
-                      initial[name] = 0;
-                    });
-                    return initial;
+                  notifier.broadcastEvent('setPhase', {
+                    roomCode,
+                    phase: 'Night Phase 🌙',
                   });
                 }}
               >
-                Advance to Night 🌙 {phase.includes('Day') && <span className="badge bg-info text-dark ms-2">Next ➔</span>}
+                Advance to Night
               </button>
-              
-              <button 
-                type="button" 
-                className={`py-2 fw-bold btn ${phase.includes('Night') ? 'btn-outline-warning border-3 shadow-sm' : 'btn-outline-warning opacity-75'}`}
-                onClick={() => setPhase('Daytime Phase ☀️')}
+              <button
+                type="button"
+                className="btn btn-outline-warning btn-sm"
+                onClick={() => {
+                  setPhase('Day Phase ☀️');
+                  notifier.broadcastEvent('setPhase', {
+                    roomCode,
+                    phase: 'Day Phase ☀️',
+                  });
+                }}
               >
-                Advance to Day ☀️ {phase.includes('Night') && <span className="badge bg-warning text-dark ms-2">Next ➔</span>}
+                Advance to Day
               </button>
             </div>
 
@@ -337,11 +377,17 @@ const saveGameResult = async (winningTeam) => {
                   {!phase.includes('Day') ? '🔒 Closed (Night Phase)' : votingOpen ? '🟢 Voting is OPEN' : '🔴 Voting is CLOSED'}
                 </div>
               </div>
-              <button 
-                type="button" 
-                className={`btn btn-sm fw-bold ${votingOpen ? 'btn-outline-danger' : 'btn-outline-success'}`}
-                disabled={!phase.includes('Day')}
-                onClick={() => setVotingOpen(!votingOpen)}
+              <button
+                type="button"
+                className={`btn btn-sm ${votingOpen ? 'btn-danger' : 'btn-success'}`}
+                onClick={() => {
+                  const nextOpen = !votingOpen;
+                  setVotingOpen(nextOpen);
+                  notifier.broadcastEvent('setVotingOpen', {
+                    roomCode,
+                    votingOpen: nextOpen,
+                  });
+                }}
               >
                 {votingOpen ? 'Close Voting' : 'Open Voting'}
               </button>
