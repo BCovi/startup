@@ -416,6 +416,32 @@ function peerProxy(httpServer) {
             return;
         }
 
+        if (msg.type === 'returnToLobby') {
+            const room = rooms.get(socket.roomCode);
+            if (!room) return;
+            if (room.narratorName !== socket.playerName) return;
+
+            // Reset all round-specific game variables while keeping connected players & roomCode
+            room.started = false;
+            room.phase = 'Day Phase ☀️';
+            room.votingOpen = false;
+            room.eliminatedPlayers = [];
+            room.eliminatedNotice = '';
+            room.winner = null;
+            room.assignedRoles = {};
+            room.votes = {};
+            room.votersThisRound = [];
+
+            broadcastToRoom(room.roomCode, {
+                type: 'returnToLobby',
+                roomCode: room.roomCode,
+                narratorName: room.narratorName,
+                players: room.players,
+                roleCounts: room.roleCounts,
+            });
+            return;
+        }
+
 
       } catch (err) {
         console.error('Invalid WS JSON:', err.message);

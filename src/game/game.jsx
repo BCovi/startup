@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './game.css';
 import { notifier } from '../GameNotifier';
+
 
 const ROLE_DETAILS = {
   Werewolf: {
@@ -42,6 +43,7 @@ function toRoleName(rawRole) {
 
 export function Game() {
   const location = useLocation();
+  const navigate = useNavigate();
   const lobbyData = location.state || {};
 
   const [isNarrator, setIsNarrator] = useState(Boolean(lobbyData.isNarrator));
@@ -144,21 +146,13 @@ export function Game() {
     }
   };
 
-  // Reset Game handler to avoid full page reloads
-  const resetGame = () => {
-    hasSavedResultRef.current = false;
-    setWinner(null);
-    setEliminatedPlayers([]);
-    setPhase('Day Phase ☀️');
-    setUserVote(null);
-    setVotes(() => {
-      const initial = { Skip: 0 };
-      allPlayers.forEach((name) => {
-        initial[name] = 0;
-      });
-      return initial;
+
+  const handleReturnToLobby = () => {
+    if (!isNarrator) return;
+    notifier.broadcastEvent({
+      type: 'returnToLobby',
+      roomCode,
     });
-    setIsRevealed(false);
   };
 
   // Voting handler (sends vote to server; live tally comes back via gameState)
@@ -183,6 +177,31 @@ export function Game() {
   useEffect(() => {
     const handleGameEvent = (event) => {
       if (!event || !event.type) return;
+
+      if (event.type === 'returnToLobby') {
+        setWinner(null);
+        setRole(null);
+        setIsRevealed(false);
+        setEliminatedPlayers([]);
+        setEliminatedNotice('');
+        setVotes({});
+        setUserVote(null);
+        setVotingOpen(false);
+        setPhase('Day Phase ☀️');
+        hasSavedResultRef.current = false;
+
+        navigate('/lobby', {
+          state: {
+            resumeRoom: {
+              roomCode: event.roomCode,
+              narratorName: event.narratorName,
+              players: event.players || [],
+              roleCounts: event.roleCounts,
+            },
+          },
+        });
+        return;
+      }
 
       if (event.type === 'gameState') {
         if (roomCode && event.roomCode && event.roomCode !== roomCode) return;
@@ -243,35 +262,24 @@ export function Game() {
 
       {/* GAME OVER BANNER */}
       {winner && (
-        <div className="card bg-dark text-warning border-3 border-warning shadow-lg p-4 p-md-5 mb-4 text-center">
-          <span className="badge bg-warning text-dark fw-bold text-uppercase mx-auto mb-3 px-3 py-2 fs-6">
-            Game Over
-          </span>
-          {!isNarrator && role?.name && (
-            <div
-              className={`display-6 fw-bold mb-2 ${
-                (winner.startsWith('Werewolves') && role.name === 'Werewolf') ||
-                (winner.startsWith('Town') && role.name !== 'Werewolf')
-                  ? 'text-success'
-                  : 'text-danger'
-              }`}
-            >
-              {(winner.startsWith('Werewolves') && role.name === 'Werewolf') ||
-              (winner.startsWith('Town') && role.name !== 'Werewolf')
-                ? '🎉 You Won!'
-                : '💀 You Lost'}
-            </div>
-          )}
-          <h2 className="h2 fw-bold text-light mb-3">{winner}</h2>
-          <div>
-            <button
-              type="button"
-              className="btn btn-warning btn-lg fw-bold px-4 py-2"
-              onClick={resetGame}
-            >
-              Play Again 🔄
+        <div className="alert alert-warning text-center shadow my-3" role="alert">
+          <h2 className="fw-bold mb-2">
+            {winner === 'Town' ? '🏆 Town Wins!' : '🐺 Werewolves Win!'}
+          </h2>
+          <p className="mb-3">
+            {winner === 'Town'
+              ? 'All Werewolves have been eliminated!'
+              : 'The Werewolves have overtaken the village!'}
+          </p>
+          {isNarrator ? (
+            <button className="btn btn-primary fw-bold px-4" onClick={handleReturnToLobby}>
+              Return to Lobby 🔄
             </button>
-          </div>
+          ) : (
+            <p className="text-muted fst-italic mb-0">
+              Waiting for host to return to lobby...
+            </p>
+          )}
         </div>
       )}
 

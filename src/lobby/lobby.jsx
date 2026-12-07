@@ -1,29 +1,40 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import './lobby.css';
 import { notifier } from '../GameNotifier';
 
 export function Lobby() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const resumeRoom = location.state?.resumeRoom;
+  const loggedInName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
 
   // State variables for reactivity
-  const [isInLobby, setIsInLobby] = useState(false);
+  const [isInLobby, setIsInLobby] = useState(Boolean(resumeRoom));
   const [roomCodeInput, setRoomCodeInput] = useState('');
-  const [activeRoomCode, setActiveRoomCode] = useState('');
-  const [isNarrator, setIsNarrator] = useState(false);
+  const [activeRoomCode, setActiveRoomCode] = useState(resumeRoom?.roomCode || '');
+  const [isNarrator, setIsNarrator] = useState(
+    Boolean(resumeRoom && resumeRoom.narratorName === loggedInName)
+  );
 
   // Player state for the active room
-  const loggedInName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
-  const [players, setPlayers] = useState([]);
+  const [players, setPlayers] = useState(resumeRoom?.players || []);
   const [lobbyError, setLobbyError] = useState('');
 
   // Refactored Role configuration state (consolidated object)
-  const [roleCounts, setRoleCounts] = useState({
-    mafia: 2,
-    doctor: 1,
-    detective: 1,
-    villager: 4,
-  });
+  const [roleCounts, setRoleCounts] = useState(
+    resumeRoom?.roleCounts || {
+      mafia: 2,
+      doctor: 1,
+      detective: 1,
+      villager: 4,
+    }
+  );
+
+  useEffect(() => {
+    if (!resumeRoom) return;
+    window.history.replaceState({}, document.title);
+  }, [resumeRoom]);
 
   // Calculate total roles selected dynamically from the object values
   const playingPlayers = players.filter((p) => !p.isNarrator);
