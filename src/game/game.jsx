@@ -277,27 +277,29 @@ export function Game() {
     <main className="container-fluid flex-grow-1">
 
       {/* GAME OVER BANNER */}
-      {winner && (
-        <div className="alert alert-warning text-center shadow my-3" role="alert">
-          <h2 className="fw-bold mb-2">
-            {winner === 'Town' ? '🏆 Town Wins!' : '🐺 Werewolves Win!'}
-          </h2>
-          <p className="mb-3">
-            {winner === 'Town'
-              ? 'All Werewolves have been eliminated!'
-              : 'The Werewolves have overtaken the village!'}
-          </p>
-          {isNarrator ? (
-            <button className="btn btn-primary fw-bold px-4" onClick={handleReturnToLobby}>
-              Return to Lobby 🔄
-            </button>
-          ) : (
-            <p className="text-muted fst-italic mb-0">
-              Waiting for host to return to lobby...
+      {winner && (() => {
+        const isTownWin = String(winner).toLowerCase().includes('town');
+
+        return (
+          <div className="alert alert-warning text-center shadow my-3" role="alert">
+            <h2 className="fw-bold mb-2">
+              {isTownWin ? '🏆 Town Wins!' : '🐺 Werewolves Win!'}
+            </h2>
+            <p className="mb-3">
+              {winner}
             </p>
-          )}
-        </div>
-      )}
+            {isNarrator ? (
+              <button className="btn btn-primary fw-bold px-4" onClick={handleReturnToLobby}>
+                Return to Lobby 🔄
+              </button>
+            ) : (
+              <p className="text-muted fst-italic mb-0">
+                Waiting for host to return to lobby...
+              </p>
+            )}
+          </div>
+        );
+      })()}
 
       {/* Phase & Room Header Banner */}
       <div className="d-flex justify-content-between align-items-center bg-black bg-opacity-40 border border-secondary rounded p-3 mb-4 shadow-sm">
