@@ -206,6 +206,30 @@ function peerProxy(httpServer) {
           }
 
           if (room.started) {
+            const existingPlayer = room.players.find((player) => player.id === playerId);
+            if (existingPlayer) {
+              cancelPendingLobbyDisconnect(code, playerId);
+              socketServer.clients.forEach((client) => {
+                if (client !== socket && client.roomCode === code && client.playerId === playerId) {
+                  client.roomCode = null;
+                  client.playerId = null;
+                  client.playerName = null;
+                }
+              });
+              socket.roomCode = code;
+              socket.playerId = playerId;
+              socket.playerName = existingPlayer.name;
+              socket.send(JSON.stringify({
+                type: 'rejoinedGame', roomCode: room.roomCode, narratorName: room.narratorName,
+                players: room.players, roleCounts: room.roleCounts,
+                yourRole: room.assignedRoles?.[existingPlayer.name] || null,
+                assignedRoles: existingPlayer.isNarrator ? room.assignedRoles : null,
+                phase: room.phase, votingOpen: room.votingOpen, votes: room.votes,
+                eliminatedPlayers: room.eliminatedPlayers, eliminatedNotice: room.eliminatedNotice,
+                winner: room.winner,
+              }));
+              return;
+            }
             socket.send(
               JSON.stringify({
                 type: 'lobbyError',
@@ -277,6 +301,16 @@ function peerProxy(httpServer) {
         if (msg.type === 'leaveRoom') {
           removeSocketFromRoom(socket);
           socket.send(JSON.stringify({ type: 'leftRoom' }));
+        }
+
+        if (msg.type === 'disconnectFromGame') {
+          if (!socket.roomCode) return;
+          const room = rooms.get(socket.roomCode);
+          if (!room?.started) return;
+          socket.roomCode = null;
+          socket.playerId = null;
+          socket.playerName = null;
+          return;
         }
 
         if (msg.type === 'kickPlayer') {
@@ -550,6 +584,12 @@ function peerProxy(httpServer) {
       const room = rooms.get(socket.roomCode);
       if (!room) {
         removeSocketFromRoom(socket);
+        return;
+      }
+      if (room.started) {
+        socket.roomCode = null;
+        socket.playerId = null;
+        socket.playerName = null;
         return;
       }
 
