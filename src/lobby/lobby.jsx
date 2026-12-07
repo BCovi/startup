@@ -289,7 +289,7 @@ export function Lobby() {
                     {/* Mafia Stepper */}
                     <div className="col-12">
                       <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
-                        <span className="text-light small fw-semibold">Mafia / Werewolves</span>
+                        <span className="text-light small fw-semibold">Werewolves</span>
                         <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
                           <button 
                             type="button" 
@@ -307,7 +307,7 @@ export function Lobby() {
                           <button 
                             type="button" 
                             className="btn btn-outline-secondary px-2 py-1"
-                            onClick={() => handleCountChange('mafia', 1, 1, 10)}
+                            onClick={() => handleCountChange('mafia', 1, 1, 9)}
                           >
                             +
                           </button>
@@ -318,12 +318,12 @@ export function Lobby() {
                     {/* Doctor Stepper */}
                     <div className="col-12">
                       <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
-                        <span className="text-light small fw-semibold">Doctor / Medic</span>
+                        <span className="text-light small fw-semibold">Doctor</span>
                         <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
                           <button 
                             type="button" 
                             className="btn btn-outline-secondary px-2 py-1"
-                            onClick={() => handleCountChange('doctor', -1, 0, 5)}
+                            onClick={() => handleCountChange('doctor', -1, 0, 1)}
                           >
                             -
                           </button>
@@ -336,7 +336,7 @@ export function Lobby() {
                           <button 
                             type="button" 
                             className="btn btn-outline-secondary px-2 py-1"
-                            onClick={() => handleCountChange('doctor', 1, 0, 5)}
+                            onClick={() => handleCountChange('doctor', 1, 0, 1)}
                           >
                             +
                           </button>
@@ -344,15 +344,15 @@ export function Lobby() {
                       </div>
                     </div>
 
-                    {/* Detective Stepper */}
+                    {/* Seer Stepper */}
                     <div className="col-12">
                       <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
-                        <span className="text-light small fw-semibold">Detective / Sheriff</span>
+                        <span className="text-light small fw-semibold">Seer</span>
                         <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
                           <button 
                             type="button" 
                             className="btn btn-outline-secondary px-2 py-1"
-                            onClick={() => handleCountChange('detective', -1, 0, 5)}
+                            onClick={() => handleCountChange('detective', -1, 0, 4)}
                           >
                             -
                           </button>
@@ -376,7 +376,7 @@ export function Lobby() {
                     {/* Villager Stepper */}
                     <div className="col-12">
                       <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
-                        <span className="text-light small fw-semibold">Town / Villagers</span>
+                        <span className="text-light small fw-semibold">Villagers</span>
                         <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
                           <button 
                             type="button" 
