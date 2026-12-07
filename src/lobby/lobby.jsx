@@ -359,9 +359,6 @@ export function Lobby() {
               "{whisper}"
             </div>
 
-            <button className="btn btn-outline-secondary btn-sm mt-3" onClick={handleLeaveRoom}>
-              Leave Room
-            </button>
           </div>
 
           {/* Connected Players Card */}
@@ -372,8 +369,9 @@ export function Lobby() {
             
             <ul className="list-group list-group-flush fs-5">
               {players.map((player) => {
+                const isCurrentPlayer = player.id === sessionId;
                 return (
-                  <li key={player.id} className="list-group-item bg-transparent text-light py-3 border-secondary d-flex align-items-center justify-content-between">
+                  <li key={player.id} className={`list-group-item text-light py-3 border-secondary d-flex align-items-center justify-content-between ${isCurrentPlayer ? 'current-player-row' : 'bg-transparent'}`}>
                     <div className="d-flex align-items-center">
                       {/* DiceBear Avatar Endpoint */}
                       <img 
@@ -386,20 +384,11 @@ export function Lobby() {
                       <div>
                         <span className="fw-semibold">{player.name}</span>
                         {player.isNarrator && <span className="badge bg-success ms-2">Narrator</span>}
-                        {isNarrator && !player.isNarrator && (
-                          <button
-                            type="button"
-                            className="btn btn-outline-danger btn-sm ms-2"
-                            onClick={() => handleKickPlayer(player.id)}
-                            aria-label={`Remove ${player.name} from the room`}
-                          >
-                            Kick
-                          </button>
-                        )}
                       </div>
                     </div>
-                    <div>
-                      {player.isNarrator && <span className="fs-4">👑</span>}
+                    <div className="d-flex align-items-center gap-2">
+                      {isCurrentPlayer && <button type="button" className="btn btn-outline-light btn-sm" onClick={handleLeaveRoom} aria-label={`Leave the room as ${player.name}`}>Leave</button>}
+                      {isNarrator && !player.isNarrator && <button type="button" className="btn btn-outline-danger btn-sm" onClick={() => handleKickPlayer(player.id)} aria-label={`Remove ${player.name} from the room`}>Kick</button>}
                     </div>
                   </li>
                 );

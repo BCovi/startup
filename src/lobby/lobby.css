@@ -10,6 +10,14 @@
   background-color: rgba(255, 255, 255, 0.03) !important;
 }
 
+#live-players li.current-player-row {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+#live-players li.current-player-row:hover {
+  background-color: rgba(135, 170, 205, 0.2) !important;
+}
+
 .card {
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
