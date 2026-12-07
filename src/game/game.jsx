@@ -472,33 +472,15 @@ export function Game() {
               </button>
             </div>
 
-            <div className="mt-3 pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
-              <div>
-                <div className="fw-bold small text-white">Voting Status</div>
-                <div className="text-white-50 small">
-                  {!phase.includes('Day') ? '🔒 Closed (Night Phase)' : votingOpen ? '🟢 Voting is OPEN' : '🔴 Voting is CLOSED'}
-                </div>
-              </div>
-              <button
-                type="button"
-                className={`btn btn-sm ${votingOpen ? 'btn-danger' : 'btn-success'}`}
-                onClick={() => {
-                  const nextOpen = !votingOpen;
-                  setVotingOpen(nextOpen);
-                  notifier.broadcastEvent('setVotingOpen', {
-                    roomCode,
-                    votingOpen: nextOpen,
-                  });
-                }}
-              >
-                {votingOpen ? 'Close Voting' : 'Open Voting'}
-              </button>
-            </div>
+
           </div>
 
           {Object.keys(playerRoles).length > 0 && (
             <div className="mb-4 p-3 rounded border border-secondary bg-black bg-opacity-40">
-              <h3 className="h6 text-uppercase text-white-50 mb-2">Dealt Roles</h3>
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h3 className="h6 text-uppercase text-white-50 mb-0">Dealt Roles</h3>
+                <span className="badge bg-secondary">Alive: {alivePlayers.length} / {allPlayers.length}</span>
+              </div>
               <ul className="list-group list-group-flush">
                 {Object.entries(playerRoles).map(([playerName, roleName]) => {
                   const info = ROLE_DETAILS[roleName] || ROLE_DETAILS.Villager;
@@ -507,7 +489,7 @@ export function Game() {
                       key={playerName}
                       className="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center px-0 py-1 small"
                     >
-                      <span>{playerName}</span>
+                      <span>{playerName}{eliminatedPlayers.includes(playerName) && <span className="badge bg-danger ms-2">Dead</span>}</span>
                       <span className={`fw-bold ${info.color}`}>
                         {info.name} {info.icon}
                       </span>
@@ -544,6 +526,24 @@ export function Game() {
             </div>
           </form>
 
+          <div className="mt-3 pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
+            <div>
+              <div className="fw-bold small text-white">Voting Status</div>
+              <div className="text-white-50 small">
+                {phase.includes('Night') ? 'Closed (Night Phase)' : votingOpen ? 'Voting is OPEN' : 'Voting is CLOSED'}
+              </div>
+            </div>
+            {phase.includes('Day') && (
+              <button type="button" className={`btn btn-sm ${votingOpen ? 'btn-danger' : 'btn-success'}`}
+                onClick={() => {
+                  const nextOpen = !votingOpen;
+                  setVotingOpen(nextOpen);
+                  notifier.broadcastEvent('setVotingOpen', { roomCode, votingOpen: nextOpen });
+                }}>
+                {votingOpen ? 'Close Voting' : 'Open Voting'}
+              </button>
+            )}
+          </div>
           {eliminatedNotice && (
             <div className="alert alert-danger py-2 px-3 small mt-3 mb-0" role="alert">
               <em>{eliminatedNotice}</em>
