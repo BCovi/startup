@@ -44,7 +44,26 @@ function toRoleName(rawRole) {
 export function Game() {
   const location = useLocation();
   const navigate = useNavigate();
+  const [lobbyReturnPayload, setLobbyReturnPayload] = useState(null);
   const lobbyData = location.state || {};
+  const isReturningToLobbyRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      if (!isReturningToLobbyRef.current) {
+        notifier.broadcastEvent({ type: 'leaveRoom' });
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!lobbyReturnPayload) return;
+    navigate('/lobby', {
+      state: {
+        resumeRoom: lobbyReturnPayload,
+      },
+    });
+  }, [lobbyReturnPayload, navigate]);
 
   const [isNarrator, setIsNarrator] = useState(Boolean(lobbyData.isNarrator));
   const [phase, setPhase] = useState('Day Phase ☀️');
@@ -189,16 +208,13 @@ export function Game() {
         setVotingOpen(false);
         setPhase('Day Phase ☀️');
         hasSavedResultRef.current = false;
+        isReturningToLobbyRef.current = true;
 
-        navigate('/lobby', {
-          state: {
-            resumeRoom: {
-              roomCode: event.roomCode,
-              narratorName: event.narratorName,
-              players: event.players || [],
-              roleCounts: event.roleCounts,
-            },
-          },
+        setLobbyReturnPayload({
+          roomCode: event.roomCode,
+          narratorName: event.narratorName,
+          players: event.players || [],
+          roleCounts: event.roleCounts,
         });
         return;
       }
