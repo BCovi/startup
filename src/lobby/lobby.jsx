@@ -161,7 +161,7 @@ export function Lobby() {
         setPlayers([]);
         setIsNarrator(false);
         setLobbyError(event.message || 'Unable to rejoin that lobby.');
-      } else if (event.type === 'gameStart') {
+      } else if (event.type === 'gameStart' || event.type === 'rejoinedGame') {
         isNavigatingToGameRef.current = true;
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
@@ -174,6 +174,12 @@ export function Lobby() {
             roleCounts: roomRoles,
             yourRole: event.yourRole || null,
             assignedRoles: event.assignedRoles || null,
+            phase: event.phase,
+            votingOpen: event.votingOpen,
+            votes: event.votes,
+            eliminatedPlayers: event.eliminatedPlayers,
+            eliminatedNotice: event.eliminatedNotice,
+            winner: event.winner,
           },
         });
       }

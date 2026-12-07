@@ -3,6 +3,9 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import './game.css';
 import { notifier } from '../GameNotifier';
 
+const LOBBY_SESSION_ID_KEY = 'nightfallLobbySessionId';
+const LOBBY_ROOM_CODE_KEY = 'nightfallLobbyRoomCode';
+const DAY_PHASE = 'Day Phase \u2600\uFE0F';
 
 const ROLE_DETAILS = {
   Werewolf: {
@@ -66,13 +69,13 @@ export function Game() {
   }, [lobbyReturnPayload, navigate]);
 
   const [isNarrator, setIsNarrator] = useState(Boolean(lobbyData.isNarrator));
-  const [phase, setPhase] = useState('Day Phase ☀️');
+  const [phase, setPhase] = useState(lobbyData.phase || DAY_PHASE);
   const [role, setRole] = useState(null);
   const [isRevealed, setIsRevealed] = useState(false);
   const [eliminateTarget, setEliminateTarget] = useState('');
-  const [eliminatedNotice, setEliminatedNotice] = useState('');
-  const [eliminatedPlayers, setEliminatedPlayers] = useState([]);
-  const [winner, setWinner] = useState(null);
+  const [eliminatedNotice, setEliminatedNotice] = useState(lobbyData.eliminatedNotice || '');
+  const [eliminatedPlayers, setEliminatedPlayers] = useState(lobbyData.eliminatedPlayers || []);
+  const [winner, setWinner] = useState(lobbyData.winner || null);
 
   const roomCode = lobbyData.roomCode || '';
   const allPlayers = (lobbyData.players || [])
@@ -92,6 +95,7 @@ export function Game() {
   const isDead = eliminatedPlayers.includes('You') || eliminatedPlayers.includes(currentPlayerName);
   // Voting states (dynamically initialized for all lobby players)
   const [votes, setVotes] = useState(() => {
+    if (lobbyData.votes) return lobbyData.votes;
     const initial = { Skip: 0 };
     allPlayers.forEach((name) => {
       initial[name] = 0;
@@ -100,7 +104,7 @@ export function Game() {
   });
 
   const [userVote, setUserVote] = useState(null);
-  const [votingOpen, setVotingOpen] = useState(false);
+  const [votingOpen, setVotingOpen] = useState(Boolean(lobbyData.votingOpen));
   const [votingClosed, setVotingClosed] = useState(false);
   const hasSavedResultRef = useRef(false);
 
@@ -219,6 +223,20 @@ export function Game() {
         return;
       }
 
+      if (event.type === 'rejoinedGame') {
+        if (event.roomCode !== roomCode) return;
+        setIsNarrator(event.narratorName === loggedInName);
+        const restoredRole = toRoleName(event.yourRole);
+        setRole(restoredRole ? ROLE_DETAILS[restoredRole] : null);
+        if (typeof event.phase === 'string') setPhase(event.phase);
+        setVotingOpen(Boolean(event.votingOpen));
+        setVotes(event.votes || {});
+        setEliminatedPlayers(event.eliminatedPlayers || []);
+        setEliminatedNotice(event.eliminatedNotice || '');
+        setWinner(event.winner || null);
+        return;
+      }
+
       if (event.type === 'gameState') {
         if (roomCode && event.roomCode && event.roomCode !== roomCode) return;
 
@@ -266,6 +284,15 @@ export function Game() {
       notifier.removeHandler(handleGameEvent);
     };
   }, [roomCode, role]);
+
+  useEffect(() => {
+    const navigation = performance.getEntriesByType('navigation')[0];
+    if (navigation?.type !== 'reload' || !roomCode) return;
+    const sessionId = sessionStorage.getItem(LOBBY_SESSION_ID_KEY);
+    if (!sessionId) return;
+    sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, roomCode);
+    notifier.broadcastEvent({ type: 'rejoinLobby', roomCode, sessionId });
+  }, [roomCode]);
 
   // Randomly assign a role on initial component mount
   useEffect(() => {

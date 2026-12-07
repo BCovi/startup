@@ -236,7 +236,7 @@ function peerProxy(httpServer) {
           const playerId = typeof msg.sessionId === 'string' ? msg.sessionId : '';
           const room = rooms.get(code);
           const player = room?.players.find((entry) => entry.id === playerId);
-          if (!room || room.started || !player) {
+          if (!room || !player) {
             socket.send(JSON.stringify({
               type: 'lobbyRejoinFailed',
               message: 'That lobby is no longer available. Please join or create a room.',
@@ -255,13 +255,22 @@ function peerProxy(httpServer) {
           socket.roomCode = code;
           socket.playerId = playerId;
           socket.playerName = player.name;
-          socket.send(JSON.stringify({
-            type: 'lobbyState',
-            roomCode: room.roomCode,
-            narratorName: room.narratorName,
-            players: room.players,
-            roleCounts: room.roleCounts,
-          }));
+          if (room.started) {
+            socket.send(JSON.stringify({
+              type: 'rejoinedGame', roomCode: room.roomCode, narratorName: room.narratorName,
+              players: room.players, roleCounts: room.roleCounts,
+              yourRole: room.assignedRoles?.[player.name] || null,
+              assignedRoles: player.isNarrator ? room.assignedRoles : null,
+              phase: room.phase, votingOpen: room.votingOpen, votes: room.votes,
+              eliminatedPlayers: room.eliminatedPlayers, eliminatedNotice: room.eliminatedNotice,
+              winner: room.winner,
+            }));
+          } else {
+            socket.send(JSON.stringify({
+              type: 'lobbyState', roomCode: room.roomCode, narratorName: room.narratorName,
+              players: room.players, roleCounts: room.roleCounts,
+            }));
+          }
           return;
         }
 
@@ -539,7 +548,7 @@ function peerProxy(httpServer) {
 
     socket.on('close', () => {
       const room = rooms.get(socket.roomCode);
-      if (!room || room.started) {
+      if (!room) {
         removeSocketFromRoom(socket);
         return;
       }
