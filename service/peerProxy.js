@@ -7,6 +7,7 @@ const DEFAULT_ROLE_COUNTS = {
   detective: 1,
   villager: 4,
 };
+const LOBBY_DISCONNECT_GRACE_MS = 5000;
 
 function generateRoomCode(rooms) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -82,6 +83,20 @@ function evaluateWinner(assignedRoles = {}, eliminatedPlayers = []) {
 function peerProxy(httpServer) {
   const socketServer = new WebSocketServer({ server: httpServer });
   const rooms = new Map();
+  const pendingLobbyDisconnects = new Map();
+
+  function disconnectKey(roomCode, playerId) {
+    return `${roomCode}:${playerId}`;
+  }
+
+  function cancelPendingLobbyDisconnect(roomCode, playerId) {
+    const key = disconnectKey(roomCode, playerId);
+    const timeout = pendingLobbyDisconnects.get(key);
+    if (timeout) {
+      clearTimeout(timeout);
+      pendingLobbyDisconnects.delete(key);
+    }
+  }
 
   function broadcastToRoom(roomCode, payload) {
     const room = rooms.get(roomCode);
@@ -97,6 +112,8 @@ function peerProxy(httpServer) {
   function removeSocketFromRoom(socket) {
     const { roomCode, playerId } = socket;
     if (!roomCode) return;
+
+    cancelPendingLobbyDisconnect(roomCode, playerId);
 
     const room = rooms.get(roomCode);
     socket.roomCode = null;
@@ -142,17 +159,20 @@ function peerProxy(httpServer) {
           removeSocketFromRoom(socket);
           const roomCode = generateRoomCode(rooms);
           const playerName = (msg.playerName || 'Player').trim() || 'Player';
+          const playerId = typeof msg.sessionId === 'string' && msg.sessionId.length < 128
+            ? msg.sessionId
+            : socket.id;
           const room = {
             roomCode,
             narratorName: playerName,
-            players: [{ id: socket.id, name: playerName, isNarrator: true }],
+            players: [{ id: playerId, name: playerName, isNarrator: true }],
             roleCounts: { ...DEFAULT_ROLE_COUNTS },
             started: false,
           };
           rooms.set(roomCode, room);
 
           socket.roomCode = roomCode;
-          socket.playerId = socket.id;
+          socket.playerId = playerId;
           socket.playerName = playerName;
 
           socket.send(
@@ -170,6 +190,9 @@ function peerProxy(httpServer) {
         if (msg.type === 'joinRoom') {
           const code = (msg.roomCode || '').trim().toUpperCase();
           const playerName = (msg.playerName || 'Player').trim() || 'Player';
+          const playerId = typeof msg.sessionId === 'string' && msg.sessionId.length < 128
+            ? msg.sessionId
+            : socket.id;
           const room = rooms.get(code);
 
           if (!room) {
@@ -193,9 +216,9 @@ function peerProxy(httpServer) {
           }
 
           removeSocketFromRoom(socket);
-          room.players.push({ id: socket.id, name: playerName, isNarrator: false });
+          room.players.push({ id: playerId, name: playerName, isNarrator: false });
           socket.roomCode = code;
-          socket.playerId = socket.id;
+          socket.playerId = playerId;
           socket.playerName = playerName;
 
           broadcastToRoom(code, {
@@ -205,6 +228,40 @@ function peerProxy(httpServer) {
             players: room.players,
             roleCounts: room.roleCounts,
           });
+          return;
+        }
+
+        if (msg.type === 'rejoinLobby') {
+          const code = (msg.roomCode || '').trim().toUpperCase();
+          const playerId = typeof msg.sessionId === 'string' ? msg.sessionId : '';
+          const room = rooms.get(code);
+          const player = room?.players.find((entry) => entry.id === playerId);
+          if (!room || room.started || !player) {
+            socket.send(JSON.stringify({
+              type: 'lobbyRejoinFailed',
+              message: 'That lobby is no longer available. Please join or create a room.',
+            }));
+            return;
+          }
+
+          cancelPendingLobbyDisconnect(code, playerId);
+          socketServer.clients.forEach((client) => {
+            if (client !== socket && client.roomCode === code && client.playerId === playerId) {
+              client.roomCode = null;
+              client.playerId = null;
+              client.playerName = null;
+            }
+          });
+          socket.roomCode = code;
+          socket.playerId = playerId;
+          socket.playerName = player.name;
+          socket.send(JSON.stringify({
+            type: 'lobbyState',
+            roomCode: room.roomCode,
+            narratorName: room.narratorName,
+            players: room.players,
+            roleCounts: room.roleCounts,
+          }));
           return;
         }
 
@@ -481,7 +538,22 @@ function peerProxy(httpServer) {
     });
 
     socket.on('close', () => {
-      removeSocketFromRoom(socket);
+      const room = rooms.get(socket.roomCode);
+      if (!room || room.started) {
+        removeSocketFromRoom(socket);
+        return;
+      }
+
+      const roomCode = socket.roomCode;
+      const playerId = socket.playerId;
+      const key = disconnectKey(roomCode, playerId);
+      cancelPendingLobbyDisconnect(roomCode, playerId);
+      const timeout = setTimeout(() => {
+        if (pendingLobbyDisconnects.get(key) !== timeout) return;
+        pendingLobbyDisconnects.delete(key);
+        removeSocketFromRoom(socket);
+      }, LOBBY_DISCONNECT_GRACE_MS);
+      pendingLobbyDisconnects.set(key, timeout);
     });
 
     socket.on('pong', () => {

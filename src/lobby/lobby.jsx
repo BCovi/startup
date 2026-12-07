@@ -1,12 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './lobby.css';
 import { notifier } from '../GameNotifier';
+
+const LOBBY_SESSION_ID_KEY = 'nightfallLobbySessionId';
+const LOBBY_ROOM_CODE_KEY = 'nightfallLobbyRoomCode';
+
+function getLobbySessionId() {
+  let sessionId = sessionStorage.getItem(LOBBY_SESSION_ID_KEY);
+  if (!sessionId) {
+    sessionId = window.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`;
+    sessionStorage.setItem(LOBBY_SESSION_ID_KEY, sessionId);
+  }
+  return sessionId;
+}
 
 export function Lobby() {
   const navigate = useNavigate();
   const location = useLocation();
   const resumeRoom = location.state?.resumeRoom;
+  const sessionId = useRef(getLobbySessionId()).current;
   const loggedInName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
 
   // State variables for reactivity
@@ -20,6 +33,8 @@ export function Lobby() {
   // Player state for the active room
   const [players, setPlayers] = useState(resumeRoom?.players || []);
   const [lobbyError, setLobbyError] = useState('');
+  const isInRoomRef = useRef(Boolean(resumeRoom));
+  const isNavigatingToGameRef = useRef(false);
 
   // Refactored Role configuration state (consolidated object)
   const [roleCounts, setRoleCounts] = useState(
@@ -35,6 +50,25 @@ export function Lobby() {
     if (!resumeRoom) return;
     window.history.replaceState({}, document.title);
   }, [resumeRoom]);
+
+  useEffect(() => {
+    return () => {
+      // Keep the room credential for a full-page reload. The server gives the
+      // socket a short grace period so the reloaded tab can reattach.
+      if (isInRoomRef.current && !isNavigatingToGameRef.current && window.location.pathname !== '/lobby') {
+        notifier.broadcastEvent({ type: 'leaveRoom' });
+        sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (resumeRoom) return;
+    const savedRoomCode = sessionStorage.getItem(LOBBY_ROOM_CODE_KEY);
+    if (!savedRoomCode) return;
+    isInRoomRef.current = true;
+    notifier.broadcastEvent({ type: 'rejoinLobby', roomCode: savedRoomCode, sessionId });
+  }, [resumeRoom, sessionId]);
 
   // Calculate total roles selected dynamically from the object values
   const playingPlayers = players.filter((p) => !p.isNarrator);
@@ -80,6 +114,8 @@ export function Lobby() {
   useEffect(() => {
     const handleEvent = (event) => {
       if (event.type === 'roomCreated') {
+        isInRoomRef.current = true;
+        sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode);
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
         if (event.roleCounts) setRoleCounts(event.roleCounts);
@@ -87,6 +123,10 @@ export function Lobby() {
         setIsInLobby(true);
         setLobbyError('');
       } else if (event.type === 'lobbyState') {
+        isInRoomRef.current = true;
+        if ((event.players || []).some((player) => player.id === sessionId)) {
+          sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode);
+        }
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
         if (event.roleCounts) setRoleCounts(event.roleCounts);
@@ -99,17 +139,30 @@ export function Lobby() {
       } else if (event.type === 'lobbyError') {
         setLobbyError(event.message || 'Unable to join room.');
       } else if (event.type === 'leftRoom') {
+        isInRoomRef.current = false;
+        sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
         setIsInLobby(false);
         setActiveRoomCode('');
         setPlayers([]);
         setIsNarrator(false);
       } else if (event.type === 'kickedFromRoom') {
+        isInRoomRef.current = false;
+        sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
         setIsInLobby(false);
         setActiveRoomCode('');
         setPlayers([]);
         setIsNarrator(false);
         setLobbyError(event.message || 'You were removed from the room by the host.');
+      } else if (event.type === 'lobbyRejoinFailed') {
+        isInRoomRef.current = false;
+        sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
+        setIsInLobby(false);
+        setActiveRoomCode('');
+        setPlayers([]);
+        setIsNarrator(false);
+        setLobbyError(event.message || 'Unable to rejoin that lobby.');
       } else if (event.type === 'gameStart') {
+        isNavigatingToGameRef.current = true;
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
         const amNarrator = event.narratorName === loggedInName;
@@ -139,6 +192,7 @@ export function Lobby() {
       type: 'joinRoom',
       roomCode: code,
       playerName: loggedInName,
+      sessionId,
     });
   };
 
@@ -148,10 +202,13 @@ export function Lobby() {
     notifier.broadcastEvent({
       type: 'createRoom',
       playerName: loggedInName,
+      sessionId,
     });
   };
 
   const handleLeaveRoom = () => {
+    isInRoomRef.current = false;
+    sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
     notifier.broadcastEvent({ type: 'leaveRoom' });
     // Reset local lobby state immediately too so the user never gets stuck
     setIsInLobby(false);
