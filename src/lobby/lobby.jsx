@@ -5,6 +5,7 @@ import { notifier } from '../GameNotifier';
 
 const LOBBY_SESSION_ID_KEY = 'nightfallLobbySessionId';
 const LOBBY_ROOM_CODE_KEY = 'nightfallLobbyRoomCode';
+const LOBBY_DISPLAY_NAME_KEY = 'nightfallLobbyDisplayName';
 
 function getLobbySessionId() {
   let sessionId = sessionStorage.getItem(LOBBY_SESSION_ID_KEY);
@@ -20,14 +21,15 @@ export function Lobby() {
   const location = useLocation();
   const resumeRoom = location.state?.resumeRoom;
   const sessionId = useRef(getLobbySessionId()).current;
-  const loggedInName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
+  const accountName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
+  const [displayName, setDisplayName] = useState(() => sessionStorage.getItem(LOBBY_DISPLAY_NAME_KEY) || accountName);
 
   // State variables for reactivity
   const [isInLobby, setIsInLobby] = useState(Boolean(resumeRoom));
   const [roomCodeInput, setRoomCodeInput] = useState('');
   const [activeRoomCode, setActiveRoomCode] = useState(resumeRoom?.roomCode || '');
   const [isNarrator, setIsNarrator] = useState(
-    Boolean(resumeRoom && resumeRoom.narratorName === loggedInName)
+    Boolean(resumeRoom && resumeRoom.narratorName === displayName)
   );
 
   // Player state for the active room
@@ -134,7 +136,7 @@ export function Lobby() {
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
         if (event.roleCounts) setRoleCounts(event.roleCounts);
-        const me = (event.players || []).find((p) => p.name === loggedInName);
+        const me = (event.players || []).find((p) => p.id === sessionId);
         if (me) {
           setIsNarrator(Boolean(me.isNarrator));
         }
@@ -180,11 +182,12 @@ export function Lobby() {
         setSavedGameCode(event.roomCode || activeRoomCode);
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
-        const amNarrator = event.narratorName === loggedInName;
+        const amNarrator = event.narratorName === displayName;
         navigate('/game', {
           state: {
             roomCode: event.roomCode || activeRoomCode,
             isNarrator: amNarrator,
+            playerName: displayName,
             players: roomPlayers,
             roleCounts: roomRoles,
             yourRole: event.yourRole || null,
@@ -203,17 +206,23 @@ export function Lobby() {
 
     notifier.addHandler(handleEvent);
     return () => notifier.removeHandler(handleEvent);
-  }, [loggedInName, navigate, roleCounts, activeRoomCode, savedGameCode]);
+  }, [displayName, sessionId, navigate, roleCounts, activeRoomCode, savedGameCode]);
 
   const handleJoinRoom = (e) => {
     e.preventDefault();
     const code = roomCodeInput.trim().toUpperCase();
     if (!code) return;
     setLobbyError('');
+    const name = displayName.trim();
+    if (!name) {
+      setLobbyError('Enter a lobby name before joining.');
+      return;
+    }
+    sessionStorage.setItem(LOBBY_DISPLAY_NAME_KEY, name);
     notifier.broadcastEvent({
       type: 'joinRoom',
       roomCode: code,
-      playerName: loggedInName,
+      playerName: name,
       sessionId,
     });
   };
@@ -224,7 +233,7 @@ export function Lobby() {
     notifier.broadcastEvent({
       type: 'joinRoom',
       roomCode: savedGameCode,
-      playerName: loggedInName,
+      playerName: displayName.trim(),
       sessionId,
     });
   };
@@ -232,9 +241,15 @@ export function Lobby() {
   const handleCreateRoom = (e) => {
     e.preventDefault();
     setLobbyError('');
+    const name = displayName.trim();
+    if (!name) {
+      setLobbyError('Enter a lobby name before creating a room.');
+      return;
+    }
+    sessionStorage.setItem(LOBBY_DISPLAY_NAME_KEY, name);
     notifier.broadcastEvent({
       type: 'createRoom',
-      playerName: loggedInName,
+      playerName: name,
       sessionId,
     });
   };
@@ -278,6 +293,9 @@ export function Lobby() {
                 <div>
                   <h2 className="h4 card-title mb-3">Join a Game</h2>
                   <div className="mb-3">
+                    <label htmlFor="join-display-name" className="form-label">Your lobby name:</label>
+                    <input id="join-display-name" className="form-control mb-3" value={displayName} maxLength={24} required
+                      onChange={(e) => setDisplayName(e.target.value)} />
                     <label htmlFor="room-code" className="form-label">Room Code:</label>
                     <input 
                       type="text" 
@@ -315,6 +333,9 @@ export function Lobby() {
                   <p className="text-white-50 small mb-4">
                     Start a new session as the Narrator to manage roles and lead the match.
                   </p>
+                  <label htmlFor="host-display-name" className="form-label">Your lobby name:</label>
+                  <input id="host-display-name" className="form-control mb-3" value={displayName} maxLength={24} required
+                    onChange={(e) => setDisplayName(e.target.value)} />
                 </div>
                 <form onSubmit={handleCreateRoom}>
                   <button type="submit" className="btn btn-success w-100 fw-semibold py-2">

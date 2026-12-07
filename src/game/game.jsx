@@ -82,8 +82,7 @@ export function Game() {
     .filter((p) => !p.isNarrator)
     .map((p) => p.name);
   const roleCounts = lobbyData.roleCounts || { mafia: 1, doctor: 1, detective: 0, villager: 1 };
-  const loggedInName = localStorage.getItem('userName')?.split('@')[0];
-  const currentPlayerName = allPlayers.includes(loggedInName) ? loggedInName : allPlayers[0];
+  const currentPlayerName = lobbyData.playerName || allPlayers[0] || '';
 
   const playerRoles = Object.fromEntries(
     Object.entries(lobbyData.assignedRoles || {})
@@ -225,7 +224,7 @@ export function Game() {
 
       if (event.type === 'rejoinedGame') {
         if (event.roomCode !== roomCode) return;
-        setIsNarrator(event.narratorName === loggedInName);
+        setIsNarrator(event.narratorName === currentPlayerName);
         const restoredRole = toRoleName(event.yourRole);
         setRole(restoredRole ? ROLE_DETAILS[restoredRole] : null);
         if (typeof event.phase === 'string') setPhase(event.phase);
@@ -284,7 +283,7 @@ export function Game() {
     return () => {
       notifier.removeHandler(handleGameEvent);
     };
-  }, [roomCode, role]);
+  }, [roomCode, role, currentPlayerName]);
 
   useEffect(() => {
     const navigation = performance.getEntriesByType('navigation')[0];
@@ -336,6 +335,7 @@ export function Game() {
         <div>
           <h1 className="h4 mb-0 fw-bold">Game Room: <span className="text-success">Active</span></h1>
           <small className="text-white-50">Room Code: #{roomCode}</small>
+          <div className="small text-white-50">You are: <strong className="text-light">{currentPlayerName}</strong></div>
         </div>
         <div>
           <span className={`badge fs-6 px-3 py-2 border border-light-subtle shadow-sm ${

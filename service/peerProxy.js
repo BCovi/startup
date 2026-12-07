@@ -158,7 +158,11 @@ function peerProxy(httpServer) {
         if (msg.type === 'createRoom') {
           removeSocketFromRoom(socket);
           const roomCode = generateRoomCode(rooms);
-          const playerName = (msg.playerName || 'Player').trim() || 'Player';
+          const playerName = String(msg.playerName || '').trim();
+          if (!playerName || playerName.length > 24) {
+            socket.send(JSON.stringify({ type: 'lobbyError', message: 'Lobby names must be 1 to 24 characters.' }));
+            return;
+          }
           const playerId = typeof msg.sessionId === 'string' && msg.sessionId.length < 128
             ? msg.sessionId
             : socket.id;
@@ -189,7 +193,11 @@ function peerProxy(httpServer) {
 
         if (msg.type === 'joinRoom') {
           const code = (msg.roomCode || '').trim().toUpperCase();
-          const playerName = (msg.playerName || 'Player').trim() || 'Player';
+          const playerName = String(msg.playerName || '').trim();
+          if (!playerName || playerName.length > 24) {
+            socket.send(JSON.stringify({ type: 'lobbyError', message: 'Lobby names must be 1 to 24 characters.' }));
+            return;
+          }
           const playerId = typeof msg.sessionId === 'string' && msg.sessionId.length < 128
             ? msg.sessionId
             : socket.id;
@@ -241,6 +249,17 @@ function peerProxy(httpServer) {
           }
 
           removeSocketFromRoom(socket);
+          const normalizedName = playerName.toLocaleLowerCase();
+          const duplicateName = room.players.some(
+            (player) => player.id !== playerId && player.name.trim().toLocaleLowerCase() === normalizedName
+          );
+          if (duplicateName) {
+            socket.send(JSON.stringify({
+              type: 'lobbyError',
+              message: 'That lobby name is already in use in this room. Choose another name.',
+            }));
+            return;
+          }
           room.players.push({ id: playerId, name: playerName, isNarrator: false });
           socket.roomCode = code;
           socket.playerId = playerId;
