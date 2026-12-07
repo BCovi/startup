@@ -103,6 +103,12 @@ export function Lobby() {
         setActiveRoomCode('');
         setPlayers([]);
         setIsNarrator(false);
+      } else if (event.type === 'kickedFromRoom') {
+        setIsInLobby(false);
+        setActiveRoomCode('');
+        setPlayers([]);
+        setIsNarrator(false);
+        setLobbyError(event.message || 'You were removed from the room by the host.');
       } else if (event.type === 'gameStart') {
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
@@ -153,6 +159,12 @@ export function Lobby() {
     setPlayers([]);
     setIsNarrator(false);
   };
+
+  const handleKickPlayer = (playerId) => {
+    if (!isNarrator || !activeRoomCode || !playerId) return;
+    notifier.broadcastEvent({ type: 'kickPlayer', roomCode: activeRoomCode, playerId });
+  };
+
   const handleStartGame = (e) => {
     e.preventDefault();
     if (hasRoleMismatch || !isNarrator) return;
@@ -242,8 +254,7 @@ export function Lobby() {
             </div>
             
             <ul className="list-group list-group-flush fs-5">
-              {players.map((player, index) => {
-                const isHost = Boolean(player.isNarrator);
+              {players.map((player) => {
                 return (
                   <li key={player.id} className="list-group-item bg-transparent text-light py-3 border-secondary d-flex align-items-center justify-content-between">
                     <div className="d-flex align-items-center">
@@ -258,6 +269,16 @@ export function Lobby() {
                       <div>
                         <span className="fw-semibold">{player.name}</span>
                         {player.isNarrator && <span className="badge bg-success ms-2">Narrator</span>}
+                        {isNarrator && !player.isNarrator && (
+                          <button
+                            type="button"
+                            className="btn btn-outline-danger btn-sm ms-2"
+                            onClick={() => handleKickPlayer(player.id)}
+                            aria-label={`Remove ${player.name} from the room`}
+                          >
+                            Kick
+                          </button>
+                        )}
                       </div>
                     </div>
                     <div>

@@ -213,6 +213,38 @@ function peerProxy(httpServer) {
           socket.send(JSON.stringify({ type: 'leftRoom' }));
         }
 
+        if (msg.type === 'kickPlayer') {
+          const room = rooms.get(socket.roomCode);
+          if (!room || room.started || room.roomCode !== msg.roomCode) return;
+
+          const host = room.players.find((player) => player.id === socket.playerId);
+          const target = room.players.find((player) => player.id === msg.playerId);
+          if (!host?.isNarrator || !target || target.isNarrator) return;
+
+          const targetSocket = [...socketServer.clients].find(
+            (client) => client.playerId === target.id && client.roomCode === room.roomCode
+          );
+          if (targetSocket) {
+            targetSocket.roomCode = null;
+            targetSocket.playerId = null;
+            targetSocket.playerName = null;
+            targetSocket.send(JSON.stringify({
+              type: 'kickedFromRoom',
+              message: 'You were removed from the room by the host.',
+            }));
+          }
+
+          room.players = room.players.filter((player) => player.id !== target.id);
+          broadcastToRoom(room.roomCode, {
+            type: 'lobbyState',
+            roomCode: room.roomCode,
+            narratorName: room.narratorName,
+            players: room.players,
+            roleCounts: room.roleCounts,
+          });
+          return;
+        }
+
         if (msg.type === 'updateRoleCounts') {
           const room = rooms.get(socket.roomCode);
           if (!room || room.started) return;
