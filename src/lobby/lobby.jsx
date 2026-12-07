@@ -192,6 +192,7 @@ export function Lobby() {
             phase: event.phase,
             votingOpen: event.votingOpen,
             votes: event.votes,
+            yourVote: event.yourVote,
             eliminatedPlayers: event.eliminatedPlayers,
             eliminatedNotice: event.eliminatedNotice,
             winner: event.winner,

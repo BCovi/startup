@@ -103,7 +103,7 @@ export function Game() {
     return initial;
   });
 
-  const [userVote, setUserVote] = useState(null);
+  const [userVote, setUserVote] = useState(lobbyData.yourVote || null);
   const [votingOpen, setVotingOpen] = useState(Boolean(lobbyData.votingOpen));
   const [votingClosed, setVotingClosed] = useState(false);
   const hasSavedResultRef = useRef(false);
@@ -231,6 +231,7 @@ export function Game() {
         if (typeof event.phase === 'string') setPhase(event.phase);
         setVotingOpen(Boolean(event.votingOpen));
         setVotes(event.votes || {});
+        setUserVote(event.yourVote || null);
         setEliminatedPlayers(event.eliminatedPlayers || []);
         setEliminatedNotice(event.eliminatedNotice || '');
         setWinner(event.winner || null);

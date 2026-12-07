@@ -225,6 +225,7 @@ function peerProxy(httpServer) {
                 yourRole: room.assignedRoles?.[existingPlayer.name] || null,
                 assignedRoles: existingPlayer.isNarrator ? room.assignedRoles : null,
                 phase: room.phase, votingOpen: room.votingOpen, votes: room.votes,
+                yourVote: room.votesByVoter?.[existingPlayer.name] || null,
                 eliminatedPlayers: room.eliminatedPlayers, eliminatedNotice: room.eliminatedNotice,
                 winner: room.winner,
               }));
@@ -286,6 +287,7 @@ function peerProxy(httpServer) {
               yourRole: room.assignedRoles?.[player.name] || null,
               assignedRoles: player.isNarrator ? room.assignedRoles : null,
               phase: room.phase, votingOpen: room.votingOpen, votes: room.votes,
+              yourVote: room.votesByVoter?.[player.name] || null,
               eliminatedPlayers: room.eliminatedPlayers, eliminatedNotice: room.eliminatedNotice,
               winner: room.winner,
             }));
@@ -419,6 +421,7 @@ function peerProxy(httpServer) {
             room.winner = null;
             room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
             room.votersThisRound = [];
+            room.votesByVoter = {};
 
             // Send each client in the room only the role info they are allowed to see
             socketServer.clients.forEach((client) => {
@@ -452,6 +455,7 @@ function peerProxy(httpServer) {
                 room.votingOpen = false;
                 room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
                 room.votersThisRound = [];
+                room.votesByVoter = {};
             }
 
             broadcastToRoom(room.roomCode, {
@@ -478,6 +482,7 @@ function peerProxy(httpServer) {
             if (nextVotingOpen) {
                 room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
                 room.votersThisRound = [];
+                room.votesByVoter = {};
             }
 
             broadcastToRoom(room.roomCode, {
@@ -512,6 +517,7 @@ function peerProxy(httpServer) {
             if (target !== 'Skip' && !aliveTargets.includes(target)) return;
 
             room.votersThisRound.push(voter);
+            room.votesByVoter = { ...(room.votesByVoter || {}), [voter]: target };
             room.votes[target] = (room.votes[target] || 0) + 1;
 
             socket.send(
@@ -548,6 +554,8 @@ function peerProxy(httpServer) {
             }
             room.eliminatedNotice = `${target} has been eliminated from the village.`;
             room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
+            room.votersThisRound = [];
+            room.votesByVoter = {};
             room.winner = evaluateWinner(room.assignedRoles, room.eliminatedPlayers);
             broadcastToRoom(room.roomCode, {
                 type: 'gameState',
@@ -577,6 +585,7 @@ function peerProxy(httpServer) {
             room.assignedRoles = {};
             room.votes = {};
             room.votersThisRound = [];
+            room.votesByVoter = {};
 
             broadcastToRoom(room.roomCode, {
                 type: 'returnToLobby',
