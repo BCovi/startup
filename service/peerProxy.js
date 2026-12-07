@@ -298,6 +298,20 @@ function peerProxy(httpServer) {
           return;
         }
 
+        if (msg.type === 'checkGameRejoin') {
+          const code = (msg.roomCode || '').trim().toUpperCase();
+          const room = rooms.get(code);
+          const canRejoin = Boolean(
+            room?.started && room.players.some((player) => player.id === msg.sessionId)
+          );
+          socket.send(JSON.stringify({
+            type: 'gameRejoinAvailability',
+            roomCode: code,
+            canRejoin,
+          }));
+          return;
+        }
+
         if (msg.type === 'leaveRoom') {
           removeSocketFromRoom(socket);
           socket.send(JSON.stringify({ type: 'leftRoom' }));

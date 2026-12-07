@@ -54,10 +54,6 @@ export function Game() {
   useEffect(() => {
     return () => {
       if (!isReturningToLobbyRef.current) {
-        const navigation = performance.getEntriesByType('navigation')[0];
-        if (navigation?.type !== 'reload') {
-          sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
-        }
         notifier.broadcastEvent({ type: 'disconnectFromGame' });
       }
     };

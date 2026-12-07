@@ -33,6 +33,8 @@ export function Lobby() {
   // Player state for the active room
   const [players, setPlayers] = useState(resumeRoom?.players || []);
   const [lobbyError, setLobbyError] = useState('');
+  const [savedGameCode, setSavedGameCode] = useState(() => sessionStorage.getItem(LOBBY_ROOM_CODE_KEY) || '');
+  const [isSavedGameAvailable, setIsSavedGameAvailable] = useState(false);
   const isInRoomRef = useRef(Boolean(resumeRoom));
   const isNavigatingToGameRef = useRef(false);
 
@@ -63,12 +65,13 @@ export function Lobby() {
   }, []);
 
   useEffect(() => {
-    if (resumeRoom) return;
-    const savedRoomCode = sessionStorage.getItem(LOBBY_ROOM_CODE_KEY);
-    if (!savedRoomCode) return;
-    isInRoomRef.current = true;
-    notifier.broadcastEvent({ type: 'rejoinLobby', roomCode: savedRoomCode, sessionId });
-  }, [resumeRoom, sessionId]);
+    if (!savedGameCode || resumeRoom) return;
+    notifier.broadcastEvent({
+      type: 'checkGameRejoin',
+      roomCode: savedGameCode,
+      sessionId,
+    });
+  }, [savedGameCode, resumeRoom, sessionId]);
 
   // Calculate total roles selected dynamically from the object values
   const playingPlayers = players.filter((p) => !p.isNarrator);
@@ -116,6 +119,7 @@ export function Lobby() {
       if (event.type === 'roomCreated') {
         isInRoomRef.current = true;
         sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode);
+        setSavedGameCode('');
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
         if (event.roleCounts) setRoleCounts(event.roleCounts);
@@ -156,13 +160,24 @@ export function Lobby() {
       } else if (event.type === 'lobbyRejoinFailed') {
         isInRoomRef.current = false;
         sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
+        setSavedGameCode('');
         setIsInLobby(false);
         setActiveRoomCode('');
         setPlayers([]);
         setIsNarrator(false);
         setLobbyError(event.message || 'Unable to rejoin that lobby.');
+      } else if (event.type === 'gameRejoinAvailability') {
+        if (event.roomCode === savedGameCode) {
+          setIsSavedGameAvailable(Boolean(event.canRejoin));
+          if (!event.canRejoin) {
+            sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
+            setSavedGameCode('');
+          }
+        }
       } else if (event.type === 'gameStart' || event.type === 'rejoinedGame') {
         isNavigatingToGameRef.current = true;
+        sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode || activeRoomCode);
+        setSavedGameCode(event.roomCode || activeRoomCode);
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
         const amNarrator = event.narratorName === loggedInName;
@@ -187,7 +202,7 @@ export function Lobby() {
 
     notifier.addHandler(handleEvent);
     return () => notifier.removeHandler(handleEvent);
-  }, [loggedInName, navigate, roleCounts, activeRoomCode]);
+  }, [loggedInName, navigate, roleCounts, activeRoomCode, savedGameCode]);
 
   const handleJoinRoom = (e) => {
     e.preventDefault();
@@ -197,6 +212,17 @@ export function Lobby() {
     notifier.broadcastEvent({
       type: 'joinRoom',
       roomCode: code,
+      playerName: loggedInName,
+      sessionId,
+    });
+  };
+
+  const handleRejoinGame = () => {
+    if (!savedGameCode) return;
+    setLobbyError('');
+    notifier.broadcastEvent({
+      type: 'joinRoom',
+      roomCode: savedGameCode,
       playerName: loggedInName,
       sessionId,
     });
@@ -215,6 +241,7 @@ export function Lobby() {
   const handleLeaveRoom = () => {
     isInRoomRef.current = false;
     sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
+    setSavedGameCode('');
     notifier.broadcastEvent({ type: 'leaveRoom' });
     // Reset local lobby state immediately too so the user never gets stuck
     setIsInLobby(false);
@@ -266,6 +293,11 @@ export function Lobby() {
                     <div className="alert alert-danger py-2 px-3 small mt-2 mb-0" role="alert">
                       {lobbyError}
                     </div>
+                  )}
+                  {savedGameCode && isSavedGameAvailable && !resumeRoom && (
+                    <button type="button" className="btn btn-outline-warning w-100 mt-3" onClick={handleRejoinGame}>
+                      Rejoin Your Game ({savedGameCode})
+                    </button>
                   )}
                 </div>
                 <form onSubmit={handleJoinRoom}>
