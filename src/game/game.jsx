@@ -280,7 +280,7 @@ export function Game() {
 
       {/* GAME OVER BANNER */}
       {winner && (() => {
-        const isTownWin = String(winner).toLowerCase().includes('town');
+        const isTownWin = String(winner).trim().toLowerCase().startsWith('town');
 
         return (
           <div className="alert alert-warning text-center shadow my-3" role="alert">
