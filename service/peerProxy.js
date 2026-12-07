@@ -229,6 +229,7 @@ function peerProxy(httpServer) {
               socket.playerName = existingPlayer.name;
               socket.send(JSON.stringify({
                 type: 'rejoinedGame', roomCode: room.roomCode, narratorName: room.narratorName,
+                playerName: existingPlayer.name,
                 players: room.players, roleCounts: room.roleCounts,
                 yourRole: room.assignedRoles?.[existingPlayer.name] || null,
                 assignedRoles: existingPlayer.isNarrator ? room.assignedRoles : null,
@@ -302,6 +303,7 @@ function peerProxy(httpServer) {
           if (room.started) {
             socket.send(JSON.stringify({
               type: 'rejoinedGame', roomCode: room.roomCode, narratorName: room.narratorName,
+              playerName: player.name,
               players: room.players, roleCounts: room.roleCounts,
               yourRole: room.assignedRoles?.[player.name] || null,
               assignedRoles: player.isNarrator ? room.assignedRoles : null,

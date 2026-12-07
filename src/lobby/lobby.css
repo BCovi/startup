@@ -35,3 +35,29 @@
 #lobby-entry .card {
   min-height: 280px; /* Gives them a nice tall, balanced presence */
 }
+
+.lobby-entry-input {
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.lobby-choice-cards {
+  animation: lobby-card-reveal 1.4s ease-out both;
+}
+
+@keyframes lobby-card-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-choice-cards {
+    animation: none;
+  }
+}

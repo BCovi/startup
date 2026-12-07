@@ -21,8 +21,7 @@ export function Lobby() {
   const location = useLocation();
   const resumeRoom = location.state?.resumeRoom;
   const sessionId = useRef(getLobbySessionId()).current;
-  const accountName = localStorage.getItem('userName')?.split('@')[0] || 'Braden';
-  const [displayName, setDisplayName] = useState(() => sessionStorage.getItem(LOBBY_DISPLAY_NAME_KEY) || accountName);
+  const [displayName, setDisplayName] = useState('');
 
   // State variables for reactivity
   const [isInLobby, setIsInLobby] = useState(Boolean(resumeRoom));
@@ -178,16 +177,19 @@ export function Lobby() {
         }
       } else if (event.type === 'gameStart' || event.type === 'rejoinedGame') {
         isNavigatingToGameRef.current = true;
+        const myDisplayName = event.playerName || displayName.trim();
+        setDisplayName(myDisplayName);
+        sessionStorage.setItem(LOBBY_DISPLAY_NAME_KEY, myDisplayName);
         sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode || activeRoomCode);
         setSavedGameCode(event.roomCode || activeRoomCode);
         const roomPlayers = event.players || [];
         const roomRoles = event.roleCounts || roleCounts;
-        const amNarrator = event.narratorName === displayName;
+        const amNarrator = event.narratorName === myDisplayName;
         navigate('/game', {
           state: {
             roomCode: event.roomCode || activeRoomCode,
             isNarrator: amNarrator,
-            playerName: displayName,
+            playerName: myDisplayName,
             players: roomPlayers,
             roleCounts: roomRoles,
             yourRole: event.yourRole || null,
@@ -285,7 +287,21 @@ export function Lobby() {
       {!isInLobby ? (
         /* --- VIEW 1: Join or Create a Room --- */
         <section id="lobby-entry" className="container py-5 my-auto">
-          <div className="row g-4">
+          <div className="text-center mb-4">
+            <h1 className="display-6 mb-2">Gather Your Players</h1>
+            <p className="text-white-50 mb-0">Enter the name everyone will see in this game.</p>
+          </div>
+          <div className="row justify-content-center mb-4">
+            <div className="col-12 col-sm-8 col-md-6 col-lg-5">
+              <div>
+                <label htmlFor="lobby-display-name" className="visually-hidden">Lobby display name</label>
+                <input id="lobby-display-name" className="form-control form-control-lg text-center lobby-entry-input" value={displayName} maxLength={24} required
+                  placeholder="Choose a name"
+                  onChange={(e) => setDisplayName(e.target.value)} />
+              </div>
+            </div>
+          </div>
+          {displayName.trim() && <div className="row g-4 lobby-choice-cards">
             
             {/* Join a Game Card */}
             <div className="col-md-6">
@@ -293,15 +309,12 @@ export function Lobby() {
                 <div>
                   <h2 className="h4 card-title mb-3">Join a Game</h2>
                   <div className="mb-3">
-                    <label htmlFor="join-display-name" className="form-label">Your lobby name:</label>
-                    <input id="join-display-name" className="form-control mb-3" value={displayName} maxLength={24} required
-                      onChange={(e) => setDisplayName(e.target.value)} />
                     <label htmlFor="room-code" className="form-label">Room Code:</label>
                     <input 
                       type="text" 
                       id="room-code" 
                       name="room-code" 
-                      className="form-control text-uppercase" 
+                      className="form-control text-uppercase lobby-entry-input"
                       placeholder="e.g. ABCD" 
                       value={roomCodeInput}
                       onChange={(e) => setRoomCodeInput(e.target.value)}
@@ -333,9 +346,6 @@ export function Lobby() {
                   <p className="text-white-50 small mb-4">
                     Start a new session as the Narrator to manage roles and lead the match.
                   </p>
-                  <label htmlFor="host-display-name" className="form-label">Your lobby name:</label>
-                  <input id="host-display-name" className="form-control mb-3" value={displayName} maxLength={24} required
-                    onChange={(e) => setDisplayName(e.target.value)} />
                 </div>
                 <form onSubmit={handleCreateRoom}>
                   <button type="submit" className="btn btn-success w-100 fw-semibold py-2">
@@ -345,7 +355,7 @@ export function Lobby() {
               </div>
             </div>
 
-          </div>
+          </div>}
         </section>
       ) : (
 
