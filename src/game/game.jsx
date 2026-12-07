@@ -229,10 +229,12 @@ export function Game() {
           }
         }
         if (typeof event.votingOpen === 'boolean') {
-          setVotingOpen(event.votingOpen);
-          if (event.votingOpen) {
-            setUserVote(null);
-          }
+          setVotingOpen((prevOpen) => {
+            if (!prevOpen && event.votingOpen) {
+              setUserVote(null);
+            }
+            return event.votingOpen;
+          });
         }
         if (event.votes && typeof event.votes === 'object') {
           setVotes(event.votes);
@@ -603,7 +605,7 @@ export function Game() {
               </li>
             )}
 
-            {allPlayers.every(p => votes[p] === 0) && votes.Skip === 0 && (
+            {allPlayers.every((p) => (votes[p] || 0) === 0) && (votes.Skip || 0) === 0 && (
               <li className="list-group-item bg-transparent text-light border-0 text-center py-2 text-white-50 small fst-italic">
                 No votes cast yet this round...
               </li>
