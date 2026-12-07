@@ -51,6 +51,34 @@ function createInitialVotes(players = [], eliminatedPlayers = []) {
   return votes;
 }
 
+function evaluateWinner(assignedRoles = {}, eliminatedPlayers = []) {
+  const entries = Object.entries(assignedRoles);
+  if (entries.length === 0) return null;
+
+  const werewolves = entries
+    .filter(([, rawRole]) => String(rawRole || '').trim().toLowerCase() === 'mafia' || String(rawRole || '').trim().toLowerCase() === 'werewolf')
+    .map(([name]) => name);
+
+  const aliveWerewolves = werewolves.filter((name) => !eliminatedPlayers.includes(name));
+  if (werewolves.length > 0 && aliveWerewolves.length === 0) {
+    return 'Town 🏆 (All Werewolves eliminated!)';
+  }
+
+  const town = entries
+    .filter(([, rawRole]) => {
+      const normalized = String(rawRole || '').trim().toLowerCase();
+      return normalized !== 'mafia' && normalized !== 'werewolf';
+    })
+    .map(([name]) => name);
+
+  const aliveTown = town.filter((name) => !eliminatedPlayers.includes(name));
+  if (aliveWerewolves.length > 0 && aliveWerewolves.length >= aliveTown.length) {
+    return 'Werewolves 🐺 (They have overtaken the town!)';
+  }
+
+  return null;
+}
+
 function peerProxy(httpServer) {
   const socketServer = new WebSocketServer({ server: httpServer });
   const rooms = new Map();
@@ -242,6 +270,7 @@ function peerProxy(httpServer) {
             room.votingOpen = false;
             room.eliminatedPlayers = [];
             room.eliminatedNotice = '';
+            room.winner = null;
             room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
             room.votersThisRound = [];
 
@@ -287,6 +316,7 @@ function peerProxy(httpServer) {
                 votes: room.votes,
                 eliminatedPlayers: room.eliminatedPlayers,
                 eliminatedNotice: room.eliminatedNotice,
+                winner: room.winner || null,
             });
             return;
             }
@@ -312,6 +342,7 @@ function peerProxy(httpServer) {
                 votes: room.votes,
                 eliminatedPlayers: room.eliminatedPlayers,
                 eliminatedNotice: room.eliminatedNotice,
+                winner: room.winner || null,
             });
             return;
             }
@@ -352,6 +383,7 @@ function peerProxy(httpServer) {
                 votes: room.votes,
                 eliminatedPlayers: room.eliminatedPlayers,
                 eliminatedNotice: room.eliminatedNotice,
+                winner: room.winner || null,
             });
             return;
             }
@@ -370,7 +402,7 @@ function peerProxy(httpServer) {
             }
             room.eliminatedNotice = `${target} has been eliminated from the village.`;
             room.votes = createInitialVotes(room.players, room.eliminatedPlayers);
-
+            room.winner = evaluateWinner(room.assignedRoles, room.eliminatedPlayers);
             broadcastToRoom(room.roomCode, {
                 type: 'gameState',
                 roomCode: room.roomCode,
@@ -379,6 +411,7 @@ function peerProxy(httpServer) {
                 votes: room.votes,
                 eliminatedPlayers: room.eliminatedPlayers,
                 eliminatedNotice: room.eliminatedNotice,
+                winner: room.winner,
             });
             return;
         }

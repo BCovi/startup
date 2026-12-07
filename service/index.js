@@ -80,9 +80,14 @@ apiRouter.get('/stats', async (_req, res) => {
   res.send(leaderboard);
 });
 
-apiRouter.post('/stats', verifyAuth, async (req, res) => {
+apiRouter.post('/stats', async (req, res) => {
+  const cookieUser = await findUser('token', req.cookies[authCookieName]);
+  const email = cookieUser?.email || req.body.email;
+  if (!email) {
+    return res.status(401).send({ msg: 'Unauthorized' });
+  }
   const { won, role } = req.body;
-  await DB.recordGameResult(req.user.email, won, role);
+  await DB.recordGameResult(email, won, role);
   const leaderboard = await DB.getLeaderboard();
   res.send(leaderboard);
 });

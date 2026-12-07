@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import './game.css';
 import { notifier } from '../GameNotifier';
@@ -81,21 +81,31 @@ export function Game() {
   const [userVote, setUserVote] = useState(null);
   const [votingOpen, setVotingOpen] = useState(false);
   const [votingClosed, setVotingClosed] = useState(false);
+  const hasSavedResultRef = useRef(false);
 
   const saveGameResult = async (winningTeam) => {
     console.log('Triggering saveGameResult:', winningTeam, role?.name);
-    if (!role?.name) return;
+    if (!role?.name || !winningTeam || hasSavedResultRef.current) return;
+
+    hasSavedResultRef.current = true;
     const isWerewolf = role.name === 'Werewolf';
-    const didWin = (winningTeam === 'Werewolves' && isWerewolf) || (winningTeam === 'Town' && !isWerewolf);
+    const didWin =
+      (winningTeam === 'Werewolves' && isWerewolf) ||
+      (winningTeam === 'Town' && !isWerewolf);
 
     try {
       const response = await fetch('/api/stats', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ won: didWin, role: role.name }),
+        body: JSON.stringify({
+          email: localStorage.getItem('userName'),
+          won: didWin,
+          role: role.name,
+        }),
       });
       console.log('POST /api/stats status:', response.status);
     } catch (err) {
+      hasSavedResultRef.current = false;
       console.error('Failed to save game stats:', err);
     }
   };
@@ -136,6 +146,7 @@ export function Game() {
 
   // Reset Game handler to avoid full page reloads
   const resetGame = () => {
+    hasSavedResultRef.current = false;
     setWinner(null);
     setEliminatedPlayers([]);
     setPhase('Day Phase ☀️');
@@ -193,10 +204,20 @@ export function Game() {
         }
         if (Array.isArray(event.eliminatedPlayers)) {
           setEliminatedPlayers(event.eliminatedPlayers);
-          checkWinCondition(event.eliminatedPlayers);
         }
         if (typeof event.eliminatedNotice === 'string') {
           setEliminatedNotice(event.eliminatedNotice);
+        }
+        if (typeof event.winner === 'string' && event.winner.trim() !== '') {
+          setWinner(event.winner);
+          const winningTeam = event.winner.startsWith('Werewolves')
+            ? 'Werewolves'
+            : event.winner.startsWith('Town')
+              ? 'Town'
+              : null;
+          if (winningTeam) {
+            saveGameResult(winningTeam);
+          }
         }
       } else if (event.type === 'voteAccepted') {
         setUserVote(event.target || null);
@@ -207,7 +228,7 @@ export function Game() {
     return () => {
       notifier.removeHandler(handleGameEvent);
     };
-  }, [roomCode]);
+  }, [roomCode, role]);
 
   // Randomly assign a role on initial component mount
   useEffect(() => {
@@ -222,12 +243,30 @@ export function Game() {
 
       {/* GAME OVER BANNER */}
       {winner && (
-        <div className="card bg-dark text-warning border-warning shadow-lg p-5 mb-4 text-center">
-          <h2 className="display-4 fw-bold text-uppercase mb-3">Game Over</h2>
-          <div className="fs-3 mb-4">Winner: <strong>{winner}</strong></div>
+        <div className="card bg-dark text-warning border-3 border-warning shadow-lg p-4 p-md-5 mb-4 text-center">
+          <span className="badge bg-warning text-dark fw-bold text-uppercase mx-auto mb-3 px-3 py-2 fs-6">
+            Game Over
+          </span>
+          {!isNarrator && role?.name && (
+            <div
+              className={`display-6 fw-bold mb-2 ${
+                (winner.startsWith('Werewolves') && role.name === 'Werewolf') ||
+                (winner.startsWith('Town') && role.name !== 'Werewolf')
+                  ? 'text-success'
+                  : 'text-danger'
+              }`}
+            >
+              {(winner.startsWith('Werewolves') && role.name === 'Werewolf') ||
+              (winner.startsWith('Town') && role.name !== 'Werewolf')
+                ? '🎉 You Won!'
+                : '💀 You Lost'}
+            </div>
+          )}
+          <h2 className="h2 fw-bold text-light mb-3">{winner}</h2>
           <div>
-            <button 
-              className="btn btn-warning fw-bold px-4 py-2"
+            <button
+              type="button"
+              className="btn btn-warning btn-lg fw-bold px-4 py-2"
               onClick={resetGame}
             >
               Play Again 🔄
