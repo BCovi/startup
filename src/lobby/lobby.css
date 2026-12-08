@@ -187,6 +187,46 @@
   box-shadow: none !important;
 }
 
+#host-controls .role-total-count {
+  padding: 0.4rem 0.65rem;
+  border: 1px solid rgba(220, 220, 225, 0.14);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+#host-controls .start-game-button {
+  min-height: 48px;
+  border-radius: 0.6rem;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.04em;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+#host-controls .start-game-button:not(:disabled) {
+  border-color: #754848;
+  background: #653c3d;
+  color: #f1e9e5;
+}
+
+#host-controls .start-game-button:not(:disabled):hover,
+#host-controls .start-game-button:not(:disabled):focus-visible {
+  border-color: #a06b68;
+  background: #774949;
+  color: #fff;
+}
+
+#host-controls .start-game-button:not(:disabled):active {
+  transform: scale(0.99);
+}
+
+#host-controls .start-game-button:disabled {
+  border-color: #46474d;
+  background: #34353a;
+  color: #aaaab0;
+  opacity: 0.8;
+}
+
 @media (max-width: 575.98px) {
   #lobby-entry .lobby-action-card {
     min-height: 250px;

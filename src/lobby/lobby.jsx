@@ -416,7 +416,7 @@ export function Lobby() {
                 <div className="mb-3">
                   <div className="d-flex justify-content-between align-items-center mb-2">
                     <span className="small text-white-50 mb-0">Select Role Quantities</span>
-                    <span className={`small fw-bold ${hasRoleMismatch ? 'text-warning' : 'text-success'}`}>
+                    <span className={`role-total-count small fw-bold ${hasRoleMismatch ? 'text-warning' : 'text-success'}`}>
                       Total: {totalRoles} / {playingPlayers.length} Players
                     </span>
                   </div>
@@ -553,7 +553,7 @@ export function Lobby() {
                 <button 
                   type="submit" 
                   disabled={hasRoleMismatch}
-                  className={`btn w-100 fw-semibold py-2 ${hasRoleMismatch ? 'btn-secondary' : 'btn-danger'}`}
+                  className={`start-game-button btn w-100 fw-semibold py-2 ${hasRoleMismatch ? 'btn-secondary' : 'btn-danger'}`}
                 >
                   {hasRoleMismatch ? 'Match Counts To Start' : 'Start Game'}
                 </button>
