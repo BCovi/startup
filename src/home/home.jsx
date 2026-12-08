@@ -173,9 +173,9 @@ export function Home() {
                 <tr>
                   <th scope="col">Rank</th>
                   <th scope="col">Player</th>
+                  <th scope="col">Wins</th>
+                  <th scope="col">Games</th>
                   <th scope="col">Win Rate</th>
-                  <th scope="col">Total Wins</th>
-                  <th scope="col">Most Played Role</th>
                 </tr>
               </thead>
               <tbody>
@@ -184,9 +184,9 @@ export function Home() {
                     <tr key={index}>
                       <td>{row.rank || index + 1}</td>
                       <td>{row.username || (row.email ? row.email.split('@')[0] : 'Player')}</td>
-                      <td>{row.winRate !== undefined ? `${row.winRate}%` : 'N/A'}</td>
                       <td>{row.wins || 0}</td>
-                      <td>{row.mostPlayedRole || row.role || 'Player'}</td>
+                      <td>{row.gamesPlayed ?? ((row.wins || 0) + (row.losses || 0))}</td>
+                      <td>{row.winRate !== undefined ? `${row.winRate}%` : 'N/A'}</td>
                     </tr>
                   ))
                 ) : (

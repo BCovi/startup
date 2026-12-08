@@ -3,7 +3,6 @@
   width: 100%;
   padding: 2rem !important;
   border: 1px solid #3b3c42 !important;
-  border-top: 2px solid #8a714a !important;
   border-radius: 0.75rem;
   background: #202126;
   box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.3) !important;
@@ -78,7 +77,6 @@
   width: min(100%, 540px);
   padding: 2.1rem !important;
   border: 1px solid #3b3c42 !important;
-  border-top: 2px solid #8a714a !important;
   border-radius: 0.75rem;
   background: #202126;
   box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.3) !important;
