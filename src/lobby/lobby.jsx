@@ -287,7 +287,7 @@ export function Lobby() {
       {!isInLobby ? (
         /* --- VIEW 1: Join or Create a Room --- */
         <section id="lobby-entry" className="container py-5 my-auto">
-          <div className="text-center mb-4">
+          <div className="text-center mb-4 lobby-entry-heading">
             <h1 className="display-6 mb-2">Gather Your Players</h1>
             <p className="text-white-50 mb-0">Enter the name everyone will see in this game.</p>
           </div>
@@ -305,7 +305,7 @@ export function Lobby() {
             
             {/* Join a Game Card */}
             <div className="col-md-6">
-              <div className="card shadow-sm border-secondary h-100 p-5 d-flex flex-column justify-content-between">
+              <div className="card shadow-sm border-secondary h-100 p-5 d-flex flex-column justify-content-between lobby-action-card">
                 <div>
                   <h2 className="h4 card-title mb-3">Join a Game</h2>
                   <div className="mb-3">
@@ -340,7 +340,7 @@ export function Lobby() {
 
             {/* Host a Game Card */}
             <div className="col-md-6">
-              <div className="card shadow-sm border-secondary h-100 p-5 d-flex flex-column justify-content-between">
+              <div className="card shadow-sm border-secondary h-100 p-5 d-flex flex-column justify-content-between lobby-action-card">
                 <div>
                   <h2 className="h4 card-title mb-3">Host a Game</h2>
                   <p className="text-white-50 small mb-4">
@@ -425,12 +425,12 @@ export function Lobby() {
                     
                     {/* Mafia Stepper */}
                     <div className="col-12">
-                      <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
+                      <div className="role-stepper-row bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
                         <span className="text-light small fw-semibold">Werewolves</span>
-                        <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
+                        <div className="role-count-control">
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-decrease"
                             onClick={() => handleCountChange('mafia', -1, 1, 10)}
                           >
                             -
@@ -439,11 +439,11 @@ export function Lobby() {
                             type="text" 
                             value={roleCounts.mafia} 
                             readOnly 
-                            className="form-control text-center bg-dark text-light border-secondary py-1 px-0" 
+                            className="form-control text-center role-count-value"
                           />
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-increase"
                             onClick={() => handleCountChange('mafia', 1, 1, 9)}
                           >
                             +
@@ -454,12 +454,12 @@ export function Lobby() {
 
                     {/* Doctor Stepper */}
                     <div className="col-12">
-                      <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
+                      <div className="role-stepper-row bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
                         <span className="text-light small fw-semibold">Doctor</span>
-                        <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
+                        <div className="role-count-control">
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-decrease"
                             onClick={() => handleCountChange('doctor', -1, 0, 1)}
                           >
                             -
@@ -468,11 +468,11 @@ export function Lobby() {
                             type="text" 
                             value={roleCounts.doctor} 
                             readOnly 
-                            className="form-control text-center bg-dark text-light border-secondary py-1 px-0" 
+                            className="form-control text-center role-count-value"
                           />
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-increase"
                             onClick={() => handleCountChange('doctor', 1, 0, 1)}
                           >
                             +
@@ -483,12 +483,12 @@ export function Lobby() {
 
                     {/* Seer Stepper */}
                     <div className="col-12">
-                      <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
+                      <div className="role-stepper-row bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
                         <span className="text-light small fw-semibold">Seer</span>
-                        <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
+                        <div className="role-count-control">
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-decrease"
                             onClick={() => handleCountChange('detective', -1, 0, 4)}
                           >
                             -
@@ -497,11 +497,11 @@ export function Lobby() {
                             type="text" 
                             value={roleCounts.detective} 
                             readOnly 
-                            className="form-control text-center bg-dark text-light border-secondary py-1 px-0" 
+                            className="form-control text-center role-count-value"
                           />
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-increase"
                             onClick={() => handleCountChange('detective', 1, 0, 5)}
                           >
                             +
@@ -512,12 +512,12 @@ export function Lobby() {
 
                     {/* Villager Stepper */}
                     <div className="col-12">
-                      <div className="bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
+                      <div className="role-stepper-row bg-dark px-3 py-2 rounded border border-secondary d-flex justify-content-between align-items-center">
                         <span className="text-light small fw-semibold">Villagers</span>
-                        <div className="input-group input-group-sm" style={{ maxWidth: '135px' }}>
+                        <div className="role-count-control">
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-decrease"
                             onClick={() => handleCountChange('villager', -1, 1, 20)}
                           >
                             -
@@ -526,11 +526,11 @@ export function Lobby() {
                             type="text" 
                             value={roleCounts.villager} 
                             readOnly 
-                            className="form-control text-center bg-dark text-light border-secondary py-1 px-0" 
+                            className="form-control text-center role-count-value"
                           />
                           <button 
                             type="button" 
-                            className="btn btn-outline-secondary px-2 py-1"
+                            className="btn role-stepper-button role-stepper-increase"
                             onClick={() => handleCountChange('villager', 1, 1, 20)}
                           >
                             +

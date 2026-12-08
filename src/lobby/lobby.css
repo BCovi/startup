@@ -61,3 +61,145 @@
     animation: none;
   }
 }
+
+/* Keep the entry cards understated; give the active room the stronger treatment. */
+#lobby-entry .lobby-action-card {
+  border-color: #3b3c42 !important;
+  border-radius: 0.65rem;
+  background: #212529;
+  box-shadow: 0 0.45rem 1.25rem rgba(0, 0, 0, 0.24) !important;
+}
+
+#lobby-entry .lobby-action-card h2 {
+  color: #e2d5b5;
+}
+
+#lobby-entry .lobby-entry-input {
+  border-color: #484950;
+  background-color: #202126;
+  color: #f1eee8;
+}
+
+#lobby-entry .lobby-entry-input:focus {
+  border-color: #9c8354;
+  box-shadow: 0 0 0 0.18rem rgba(156, 131, 84, 0.15);
+}
+
+#active-room {
+  max-width: 1050px;
+}
+
+#active-room #live-players,
+#active-room #host-controls {
+  overflow: hidden;
+  border: 1px solid #3b3c42 !important;
+  border-radius: 0.7rem;
+  background: #202126;
+  box-shadow: 0 0.55rem 1.5rem rgba(0, 0, 0, 0.28) !important;
+}
+
+#active-room > .text-center h2 {
+  color: #e2d5b5;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+#active-room .card-header {
+  background: #26272c;
+}
+
+#active-room .card-header h3,
+#active-room #host-controls h3,
+#active-room #host-controls h2 {
+  color: #e2d5b5;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+#active-room #live-players .list-group-item {
+  border-color: rgba(220, 220, 225, 0.1) !important;
+}
+
+#active-room .current-player-row {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+#active-room .current-player-row:hover {
+  background-color: rgba(135, 170, 205, 0.17) !important;
+}
+
+#active-room #host-controls .bg-black {
+  background-color: rgba(0, 0, 0, 0.2) !important;
+}
+
+#host-controls .role-stepper-row {
+  min-height: 60px;
+  gap: 1rem;
+  border-color: rgba(220, 220, 225, 0.13) !important;
+  background-color: #25262b !important;
+}
+
+#host-controls .role-stepper-row > span {
+  font-size: 0.95rem !important;
+}
+
+#host-controls .role-count-control {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex: 0 0 auto;
+}
+
+#host-controls .role-stepper-button {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid #65583e;
+  border-radius: 0.55rem;
+  background: #303035;
+  color: #e6d8b7;
+  font-size: 1.45rem;
+  font-weight: 500;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+#host-controls .role-stepper-button:hover,
+#host-controls .role-stepper-button:focus-visible {
+  border-color: #b39a69;
+  background: #3a3832;
+  color: #fff2d1;
+}
+
+#host-controls .role-stepper-button:active {
+  transform: scale(0.96);
+}
+
+#host-controls .role-count-value {
+  width: 42px;
+  min-height: 46px;
+  padding: 0 !important;
+  border: 0;
+  background: transparent !important;
+  color: #f1eee8 !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+  box-shadow: none !important;
+}
+
+@media (max-width: 575.98px) {
+  #lobby-entry .lobby-action-card {
+    min-height: 250px;
+    padding: 1.5rem !important;
+  }
+
+  #active-room {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+
+  #host-controls .role-stepper-row {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+}
