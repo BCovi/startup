@@ -134,9 +134,9 @@ For this deliverable I did the following. I checked the box `[x]` and added a de
 
 For this deliverable I did the following. I checked the box `[x]` and added a description for things I completed.
 
-- [ ] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits)
-- [ ] **Backend listens for WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Frontend makes WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **Data sent over WebSocket connection** - I did not complete this part of the deliverable.
-- [ ] **WebSocket data displayed** - I did not complete this part of the deliverable.
-- [ ] **Application is fully functional** - I did not complete this part of the deliverable.
+- [x] I completed the prerequisites for this deliverable (Simon deployed, GitHub link, Git commits) - Completed for the project.
+- [x] **Backend listens for WebSocket connection** - The Express HTTP server is passed to `peerProxy` in `service/index.js`. `service/peerProxy.js` attaches a `ws` WebSocket server to it, so HTTP and WebSocket traffic use the same server.
+- [x] **Frontend makes WebSocket connection** - `src/GameNotifier.js` connects to `/ws` on the app's current host, choosing `ws` for HTTP and `wss` for HTTPS. React views register message handlers and send JSON events through the shared notifier.
+- [x] **Data sent over WebSocket connection** - The server keeps room state in memory, associates each connected socket with its room and player, and broadcasts game state only to clients in that room. Events cover creating and joining rooms, player and narrator actions, starting or returning from a game, phase changes, opening voting, casting votes, eliminating players, and reconnecting to a game. The server checks that narrator-only actions come from the narrator and accepts votes only from eligible players during open daytime voting.
+- [x] **WebSocket data displayed** - Lobby and game components update their React state from server messages. This keeps the room's player list, role setup, phase, vote tally, locked-in votes, eliminations, winner banner, and reconnect snapshot synchronized across connected devices.
+- [x] **Application is fully functional** - Players can host or join separate room codes, receive roles when the narrator starts a game, vote during the day, and see live room/game updates. The server tracks each room separately and preserves game state for reconnecting players while the room remains active.
