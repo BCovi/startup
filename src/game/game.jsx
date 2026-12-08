@@ -49,15 +49,19 @@ export function Game() {
   const navigate = useNavigate();
   const [lobbyReturnPayload, setLobbyReturnPayload] = useState(null);
   const lobbyData = location.state || {};
+  const roomCode = lobbyData.roomCode || '';
   const isReturningToLobbyRef = useRef(false);
 
   useEffect(() => {
+    const sessionId = sessionStorage.getItem(LOBBY_SESSION_ID_KEY);
+    if (roomCode && sessionId) notifier.setReconnectInfo(roomCode, sessionId);
     return () => {
+      notifier.clearReconnectInfo();
       if (!isReturningToLobbyRef.current) {
         notifier.broadcastEvent({ type: 'disconnectFromGame' });
       }
     };
-  }, []);
+  }, [roomCode]);
 
   useEffect(() => {
     if (!lobbyReturnPayload) return;
@@ -77,7 +81,6 @@ export function Game() {
   const [eliminatedPlayers, setEliminatedPlayers] = useState(lobbyData.eliminatedPlayers || []);
   const [winner, setWinner] = useState(lobbyData.winner || null);
 
-  const roomCode = lobbyData.roomCode || '';
   const allPlayers = (lobbyData.players || [])
     .filter((p) => !p.isNarrator)
     .map((p) => p.name);

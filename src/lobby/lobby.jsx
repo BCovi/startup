@@ -121,6 +121,7 @@ export function Lobby() {
       if (event.type === 'roomCreated') {
         isInRoomRef.current = true;
         sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode);
+        notifier.setReconnectInfo(event.roomCode, sessionId);
         setSavedGameCode('');
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
@@ -132,6 +133,7 @@ export function Lobby() {
         isInRoomRef.current = true;
         if ((event.players || []).some((player) => player.id === sessionId)) {
           sessionStorage.setItem(LOBBY_ROOM_CODE_KEY, event.roomCode);
+          notifier.setReconnectInfo(event.roomCode, sessionId);
         }
         setActiveRoomCode(event.roomCode);
         setPlayers(event.players || []);
@@ -145,6 +147,7 @@ export function Lobby() {
       } else if (event.type === 'lobbyError') {
         setLobbyError(event.message || 'Unable to join room.');
       } else if (event.type === 'leftRoom') {
+        notifier.clearReconnectInfo();
         isInRoomRef.current = false;
         sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
         setIsInLobby(false);
@@ -152,6 +155,7 @@ export function Lobby() {
         setPlayers([]);
         setIsNarrator(false);
       } else if (event.type === 'kickedFromRoom') {
+        notifier.clearReconnectInfo();
         isInRoomRef.current = false;
         sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
         setIsInLobby(false);
@@ -160,6 +164,7 @@ export function Lobby() {
         setIsNarrator(false);
         setLobbyError(event.message || 'You were removed from the room by the host.');
       } else if (event.type === 'lobbyRejoinFailed') {
+        notifier.clearReconnectInfo();
         isInRoomRef.current = false;
         sessionStorage.removeItem(LOBBY_ROOM_CODE_KEY);
         setSavedGameCode('');
@@ -178,6 +183,7 @@ export function Lobby() {
         }
       } else if (event.type === 'gameStart' || event.type === 'rejoinedGame') {
         isNavigatingToGameRef.current = true;
+        notifier.setReconnectInfo(event.roomCode || activeRoomCode, sessionId);
         const myDisplayName = event.playerName || displayName.trim();
         setDisplayName(myDisplayName);
         sessionStorage.setItem(LOBBY_DISPLAY_NAME_KEY, myDisplayName);
