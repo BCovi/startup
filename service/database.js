@@ -47,7 +47,26 @@ async function recordGameResult(email, won, role) {
     [won ? 'wins' : 'losses']: 1,
   };
   if (role && typeof role === 'string') {
-    incFields[`roles.${role.toLowerCase()}`] = 1;
+    const normalizedRole = role.trim().toLowerCase();
+    const roleKeys = {
+      werewolf: 'werewolf',
+      mafia: 'werewolf',
+      doctor: 'doctor',
+      seer: 'seer',
+      detective: 'seer',
+      villager: 'villager',
+    };
+    const roleKey = roleKeys[normalizedRole];
+
+    if (roleKey) {
+      // Keep the existing play-count field and add per-role results. Existing
+      // documents gain these counters gradually as new matches are recorded.
+      incFields[`roles.${normalizedRole}`] = 1;
+      incFields[`roleStats.${roleKey}.games`] = 1;
+      if (won) {
+        incFields[`roleStats.${roleKey}.wins`] = 1;
+      }
+    }
   }
 
   await statsCollection.updateOne(
