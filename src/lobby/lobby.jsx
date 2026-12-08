@@ -21,7 +21,8 @@ export function Lobby() {
   const location = useLocation();
   const resumeRoom = location.state?.resumeRoom;
   const sessionId = useRef(getLobbySessionId()).current;
-  const [displayName, setDisplayName] = useState('');
+  const savedDisplayName = sessionStorage.getItem(LOBBY_DISPLAY_NAME_KEY) || '';
+  const [displayName, setDisplayName] = useState(() => resumeRoom ? savedDisplayName : '');
 
   // State variables for reactivity
   const [isInLobby, setIsInLobby] = useState(Boolean(resumeRoom));
