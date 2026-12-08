@@ -1,28 +1,112 @@
-/* Page-Specific Styles for about.html */
+.about-page {
+  max-width: 940px;
+}
+
+.about-panel {
+  border-color: #3d3e44 !important;
+  border-radius: 0.8rem;
+  background: #202126 !important;
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.24) !important;
+}
+
+.about-panel h1,
+.about-panel h2 {
+  color: #eee6d3;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.015em;
+}
+
+.about-heading-group {
+  margin-bottom: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid #414147;
+}
+
+.about-kicker {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #b39a69;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.about-intro {
+  max-width: 46rem;
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.08rem, 2.5vw, 1.28rem);
+  line-height: 1.65;
+}
+
+.about-panel .lead {
+  color: #dedbd3;
+}
+
+.about-panel p {
+  line-height: 1.7;
+}
+
+.about-description {
+  max-width: 52rem;
+  margin: 0.45rem auto 0;
+  font-size: clamp(1rem, 2.2vw, 1.12rem) !important;
+}
+
+.about-hero-panel {
+  padding: clamp(1.25rem, 4vw, 2.25rem) !important;
+}
+
+.avatar-preview-box {
+  border-color: #3d3e44 !important;
+  background: linear-gradient(145deg, rgba(10, 11, 14, 0.45), rgba(33, 32, 29, 0.55));
+}
+
+.avatar-preview-box figcaption {
+  color: #c9b47e;
+}
 
 /* Responsive Image Handling */
 .hero-img {
   width: 100%;
   max-height: 380px;
   object-fit: cover;
-  transition: transform 0.3s ease, filter 0.3s ease;
+  border-color: #44454b !important;
+  transition: filter 0.3s ease;
 }
 
 .hero-img:hover {
-  transform: scale(1.01);
-  filter: brightness(1.1);
+  filter: brightness(1.04);
 }
 
 .avatar-preview {
+  width: 120px;
+  height: 120px;
+  padding: 0.5rem;
+  border: 1px solid rgba(185, 152, 90, 0.28);
+  border-radius: 50%;
+  background: rgba(8, 10, 14, 0.65);
   transition: transform 0.25s ease;
 }
 
 .avatar-preview:hover {
-  transform: scale(1.2);
+  transform: scale(1.06);
 }
 
 /* Reduce hero image height on mobile viewports */
 @media (max-width: 576px) {
+  .about-page {
+    margin-top: 1.25rem !important;
+  }
+
+  .about-panel {
+    padding: 1.25rem !important;
+  }
+
+  .about-heading-group {
+    margin-bottom: 0.85rem;
+  }
+
   .hero-img {
     max-height: 200px;
   }
