@@ -303,42 +303,16 @@ export function Game() {
   }, [lobbyData.yourRole]);
 
   return (
-    <main className="container-fluid flex-grow-1">
-
-      {/* GAME OVER BANNER */}
-      {winner && (() => {
-        const isTownWin = String(winner).trim().toLowerCase().startsWith('town');
-
-        return (
-          <div className="alert alert-warning text-center shadow my-3" role="alert">
-            <h2 className="fw-bold mb-2">
-              {isTownWin ? '🏆 Town Wins!' : '🐺 Werewolves Win!'}
-            </h2>
-            <p className="mb-3">
-              {winner}
-            </p>
-            {isNarrator ? (
-              <button className="btn btn-primary fw-bold px-4" onClick={handleReturnToLobby}>
-                Return to Lobby 🔄
-              </button>
-            ) : (
-              <p className="text-muted fst-italic mb-0">
-                Waiting for host to return to lobby...
-              </p>
-            )}
-          </div>
-        );
-      })()}
+    <main className="container-fluid flex-grow-1 game-page">
 
       {/* Phase & Room Header Banner */}
-      <div className="d-flex justify-content-between align-items-center bg-black bg-opacity-40 border border-secondary rounded p-3 mb-4 shadow-sm">
-        <div>
-          <h1 className="h4 mb-0 fw-bold">Game Room: <span className="text-success">Active</span></h1>
-          <small className="text-white-50">Room Code: #{roomCode}</small>
-          <div className="small text-white-50">You are: <strong className="text-light">{currentPlayerName}</strong></div>
+      <div className="game-room-header d-flex justify-content-between align-items-center border rounded p-3 mb-4">
+        <div className="game-room-identity">
+          <div className="game-room-player">{currentPlayerName}</div>
+          <div className="game-room-code">Room Code: <strong>#{roomCode}</strong></div>
         </div>
         <div>
-          <span className={`badge fs-6 px-3 py-2 border border-light-subtle shadow-sm ${
+          <span className={`game-phase-badge badge fs-6 px-3 py-2 ${
             phase.includes('Night') ? 'bg-info text-dark' :
             phase.includes('Voting') ? 'bg-danger text-white' :
             'bg-warning text-dark'
@@ -348,13 +322,44 @@ export function Game() {
         </div>
       </div>
 
+      {/* GAME OVER BANNER */}
+      {winner && (() => {
+        const isTownWin = String(winner).trim().toLowerCase().startsWith('town');
+        const didPlayerWin = role
+          ? (isTownWin ? role.name !== 'Werewolf' : role.name === 'Werewolf')
+          : false;
+
+        return (
+          <div className={`game-winner-banner text-center my-3 ${isTownWin ? 'town-winner' : 'werewolf-winner'}`} role="alert">
+            <h2 className="game-winner-title fw-bold mb-2">
+              {isTownWin ? 'Town Wins!' : 'Werewolves Win!'}
+            </h2>
+            {isNarrator ? (
+              <button className="btn btn-primary fw-bold px-4" onClick={handleReturnToLobby}>
+                Return to Lobby 🔄
+              </button>
+            ) : (
+              <div className="game-player-result">
+                <p className="mb-2">
+                  Your role: <strong>{role?.name || 'Unknown'}</strong>
+                </p>
+                <p className={`game-result-outcome ${didPlayerWin ? 'result-win' : 'result-loss'}`}>
+                  {role ? (didPlayerWin ? 'Your team won!' : 'Your team lost.') : 'Your role information is unavailable.'}
+                </p>
+                <p className="text-muted fst-italic mb-0">Waiting for host to return to lobby...</p>
+              </div>
+            )}
+          </div>
+        );
+      })()}
+
       {/* ALIVE PLAYER: Secret Role Reveal & Reference Guide */}
-      {!isNarrator && !isDead && (
-        <section id="role-reveal" className="card bg-dark text-light border-secondary shadow p-4 mb-4 text-center">
+      {!winner && !isNarrator && !isDead && (
+        <section id="role-reveal" className="card bg-dark text-light border-secondary shadow p-4 mb-4 text-center game-panel">
           <h2 className="h5 text-uppercase tracking-wide text-white-50 mb-1">Your Secret Role</h2>
           <p className="small text fst-italic mb-3">Keep your screen hidden from others!</p>
 
-          <div className="card-container mx-auto p-4 border border-secondary rounded bg-black bg-opacity-50 shadow-sm secret-role-container">
+          <div className="card-container role-card-container mx-auto p-4 border border-secondary rounded shadow-sm secret-role-container">
             {/* Button View Panel */}
             <div className={`secret-role-panel ${isRevealed ? 'button-panel-hidden' : 'secret-role-panel-visible'}`}>
               <button 
@@ -362,19 +367,15 @@ export function Game() {
                 className="btn btn-outline-warning py-3 fw-bold fs-5 w-100 role-toggle-btn"
                 onClick={() => setIsRevealed(true)}
               >
-                👁️ Tap to Reveal Card
+                Tap to Reveal Card
               </button>
             </div>
 
             {/* Revealed Role Details Panel */}
             <div className={`revealed-role mt-2 secret-role-panel ${isRevealed ? 'secret-role-panel-visible' : 'details-panel-hidden'}`}>
-              <div className="text-uppercase small text-white-50 mb-1">You are a</div>
               <h3 className={`display-5 fw-bold ${role?.color || 'text-danger'} mb-2`}>
-                {role?.name} {role?.icon}
+                {role?.name}
               </h3>
-              <p className="card-text text-white-50 fs-6 mb-3">
-                <strong>Goal:</strong> {role?.goal}
-              </p>
               <button 
                 type="button" 
                 className="btn btn-sm btn-outline-secondary mt-2"
@@ -386,11 +387,10 @@ export function Game() {
           </div>
 
           {/* ROLE REFERENCE GUIDE */}
-          <div className="border border-secondary rounded p-3 bg-black bg-opacity-40 mb-4 mt-4">
-            <h4 className="h6 text-white-50 text-uppercase fw-bold mb-3 border-bottom border-secondary pb-2">
-              Role Guide (for later reference)
-            </h4>
-            <div className="row g-2 text-start small">
+          <details className="role-guide mt-4">
+            <summary className="role-guide-toggle">Role Guide <span aria-hidden="true">+</span></summary>
+            <div className="role-guide-content border border-secondary rounded p-3 bg-black bg-opacity-40 mt-2">
+              <div className="row g-2 text-start small">
               <div className="col-6 col-md-3">
                 <div className="p-2 border border-secondary rounded bg-dark h-100 d-flex flex-column justify-content-between">
                   <div className="fw-bold text-light">Villager 🙋</div>
@@ -415,36 +415,25 @@ export function Game() {
                   <div className="text-white-50 extra-small mt-1">Inspect one player each night to learn their role.</div>
                 </div>
               </div>
+              </div>
             </div>
-          </div>
+          </details>
         </section>
       )}
 
       {/* NARRATOR VIEW */}
-      {isNarrator && (
-        <section id="narrator-view" className="card bg-dark text-light border-secondary shadow p-4 mb-4">
+      {!winner && isNarrator && (
+        <section id="narrator-view" className="card bg-dark text-light border-secondary shadow p-4 mb-4 game-panel">
           <div className="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
             <h2 className="h4 mb-0">Narrator Controls</h2>
-            <span className="badge bg-secondary">Host View</span>
-          </div>
-
-          <div className="mb-3 d-flex align-items-center justify-content-between px-3 py-2 bg-dark border border-secondary rounded">
-            <span className="text-white-50 small">Current Phase:</span>
-            <span className={`badge fs-6 px-3 py-2 ${
-              phase.includes('Night') ? 'bg-info text-dark' :
-              phase.includes('Voting') ? 'bg-danger text-white' :
-              'bg-warning text-dark'
-            }`}>
-              {phase}
-            </span>
           </div>
 
           <div>
             <div className="fw-bold text-uppercase small mb-2 text-white-50">Phase Actions</div>
-            <div className="d-grid gap-2 mb-4">
+            <div className="narrator-phase-actions mb-3">
               <button
                 type="button"
-                className="btn btn-outline-info btn-sm"
+                className="btn phase-action-btn night-action"
                 onClick={() => {
                   setPhase('Night Phase 🌙');
                   setVotingOpen(false);
@@ -459,7 +448,7 @@ export function Game() {
               </button>
               <button
                 type="button"
-                className="btn btn-outline-warning btn-sm"
+                className="btn phase-action-btn day-action"
                 onClick={() => {
                   setPhase('Day Phase ☀️');
                   notifier.broadcastEvent('setPhase', {
@@ -472,7 +461,24 @@ export function Game() {
               </button>
             </div>
 
+          </div>
 
+          <div className="narrator-manual-actions mb-3">
+            <h3 className="h6 mb-2">Manual Actions</h3>
+            <form onSubmit={(e) => { e.preventDefault(); handleEliminate(); }}>
+              <div className="narrator-eliminate-control">
+                <select id="kill-player" className="form-select" value={eliminateTarget} onChange={(e) => setEliminateTarget(e.target.value)} aria-label="Select a player to eliminate">
+                  <option value="">Select a player...</option>
+                  {allPlayers.filter(player => !eliminatedPlayers.includes(player)).map(player => <option key={player} value={player}>{player}</option>)}
+                </select>
+                <button type="submit" className="btn eliminate-action">Eliminate</button>
+              </div>
+            </form>
+            <div className="narrator-voting-control mt-2">
+              <span className={`voting-state ${phase.includes('Night') ? 'is-closed' : votingOpen ? 'is-open' : 'is-closed'}`}>{phase.includes('Night') ? 'Voting closed at night' : votingOpen ? 'Voting open' : 'Voting closed'}</span>
+              {phase.includes('Day') && <button type="button" className={`btn voting-action ${votingOpen ? 'is-open' : ''}`} onClick={() => { const nextOpen = !votingOpen; setVotingOpen(nextOpen); notifier.broadcastEvent('setVotingOpen', { roomCode, votingOpen: nextOpen }); }}>{votingOpen ? 'Close Voting' : 'Open Voting'}</button>}
+            </div>
+            {eliminatedNotice && <div className="alert alert-danger py-2 px-3 small mt-2 mb-0" role="alert"><em>{eliminatedNotice}</em></div>}
           </div>
 
           {Object.keys(playerRoles).length > 0 && (
@@ -500,61 +506,12 @@ export function Game() {
             </div>
           )}
 
-          <h3 className="h5 mb-3 mt-4 border-bottom border-secondary pb-2">Manual Actions</h3>
-          
-
-          <form onSubmit={(e) => { e.preventDefault(); handleEliminate(); }}>
-            <label htmlFor="kill-player" className="form-label text-white-50 small">Eliminate Player:</label>
-            <div className="input-group">
-              <select 
-                id="kill-player" 
-                className="form-select bg-dark text-light border-secondary" 
-                value={eliminateTarget}
-                onChange={(e) => setEliminateTarget(e.target.value)}
-              >
-                <option value="">Select a player...</option>
-                {allPlayers
-                  .filter(player => !eliminatedPlayers.includes(player))
-                  .map(player => (
-                    <option key={player} value={player}>{player}</option>
-                  ))}
-              </select>
-              <button type="submit" className="btn btn-danger fw-bold px-4">Eliminate</button>
-            </div>
-            <div className="form-text text-white-50 small mt-1" style={{ fontSize: '0.8rem' }}>
-              💡 <em>Hold night kills until morning reveals (allows for Doctor saves & storytelling suspense).</em>
-            </div>
-          </form>
-
-          <div className="mt-3 pt-3 border-top border-secondary d-flex justify-content-between align-items-center">
-            <div>
-              <div className="fw-bold small text-white">Voting Status</div>
-              <div className="text-white-50 small">
-                {phase.includes('Night') ? 'Closed (Night Phase)' : votingOpen ? 'Voting is OPEN' : 'Voting is CLOSED'}
-              </div>
-            </div>
-            {phase.includes('Day') && (
-              <button type="button" className={`btn btn-sm ${votingOpen ? 'btn-danger' : 'btn-success'}`}
-                onClick={() => {
-                  const nextOpen = !votingOpen;
-                  setVotingOpen(nextOpen);
-                  notifier.broadcastEvent('setVotingOpen', { roomCode, votingOpen: nextOpen });
-                }}>
-                {votingOpen ? 'Close Voting' : 'Open Voting'}
-              </button>
-            )}
-          </div>
-          {eliminatedNotice && (
-            <div className="alert alert-danger py-2 px-3 small mt-3 mb-0" role="alert">
-              <em>{eliminatedNotice}</em>
-            </div>
-          )}
         </section>
       )}
 
       {/* ALIVE PLAYER VOTING SECTION (Only visible during the Day) */}
-      {!isNarrator && !isDead && phase.includes('Day') && (
-        <section id="alive-view" className="card bg-dark text-light border-secondary shadow p-4 mb-4">
+      {!winner && !isNarrator && !isDead && phase.includes('Day') && (
+        <section id="alive-view" className="card bg-dark text-light border-secondary shadow p-4 mb-4 game-panel">
           <div className="d-flex justify-content-between align-items-center mb-3 border-bottom border-secondary pb-2">
             <h2 className="h4 mb-0">Daytime Voting</h2>
           </div>
@@ -574,24 +531,28 @@ export function Game() {
           )}
 
           {votingOpen && !userVote && (
-            <div className="mb-4">
-              <div className="d-grid gap-2 d-sm-flex flex-wrap">
+            <div className="day-vote-options mb-2">
+              <div className="day-vote-grid">
                 {alivePlayers.map(player => (
                   <button 
                     key={player}
                     type="button" 
-                    className="btn btn-outline-light flex-fill py-2 fw-semibold"
+                    className="btn day-vote-card"
                     onClick={() => handleVote(player)}
                   >
-                    {player}
+                    <span className="day-vote-marker" aria-hidden="true">✦</span>
+                    <span>{player}</span>
                   </button>
                 ))}
+              </div>
+              <div className="day-vote-skip">
                 <button 
                   type="button" 
-                  className="btn btn-outline-secondary flex-fill py-2 fw-semibold"
+                    className="btn day-vote-card skip-vote-card"
                   onClick={() => handleVote('Skip')}
                 >
-                  SKIP VOTE
+                  <span className="day-vote-marker" aria-hidden="true">—</span>
+                  <span>Skip Vote</span>
                 </button>
               </div>
             </div>
@@ -600,8 +561,8 @@ export function Game() {
       )}
 
       {/* SHARED LIVE TALLY BOARD (Visible to Everyone During Day) */}
-      {phase.includes('Day') && (
-        <div id="live-tally" className="card bg-dark text-light border-secondary shadow p-4 mb-4">
+      {!winner && phase.includes('Day') && (
+        <div id="live-tally" className="card bg-dark text-light border-secondary shadow p-4 mb-4 game-panel">
           <div className="d-flex justify-content-between align-items-center mb-2">
             <h3 className="h6 mb-0 text-uppercase tracking-wide text-white-50">Live Vote Tally</h3>
             <span className={`badge border small ${
@@ -643,8 +604,8 @@ export function Game() {
       )}
 
       {/* DEAD / ELIMINATED PLAYER VIEW */}
-      {!isNarrator && isDead && (
-        <section id="dead-view" className="card bg-dark text-light border-danger shadow-lg p-4 p-md-5 mb-4 text-center">
+      {!winner && !isNarrator && isDead && (
+        <section id="dead-view" className="card bg-dark text-light border-danger shadow-lg p-4 p-md-5 mb-4 text-center game-panel">
           <div className="py-4 py-md-5">
             <h2 className="display-6 fw-bold text-danger text-uppercase mb-2">You Have Been Eliminated</h2>
             <div className="mb-4">

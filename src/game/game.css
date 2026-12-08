@@ -16,7 +16,7 @@
 }
 
 .role-toggle-btn:hover {
-  transform: translateY(-2px) scale(1.1);
+  transform: translateY(-2px);
 }
 
 .skull-icon {
@@ -62,4 +62,536 @@
   transform: rotateY(0deg) scale(1);
   visibility: visible;
   pointer-events: auto;
+}
+
+.game-page {
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 1rem clamp(0.75rem, 2vw, 1.5rem) 2rem;
+}
+
+.game-winner-banner {
+  display: flex;
+  min-height: 42vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(2rem, 6vw, 4rem);
+  border: 1px solid #4a4740;
+  border-left: 4px solid #9a814d;
+  border-radius: 0.8rem;
+  background: #222329;
+  color: #ebe7de;
+  box-shadow: 0 0.65rem 1.7rem rgba(0, 0, 0, 0.28);
+}
+
+.game-winner-banner.town-winner {
+  border-left-color: #718d70;
+}
+
+.game-winner-banner.werewolf-winner {
+  border-left-color: #a05e5e;
+  background: radial-gradient(ellipse at center, #302326, #222126 72%);
+}
+
+.game-winner-banner.town-winner {
+  background: radial-gradient(ellipse at center, #29312a, #222329 72%);
+}
+
+.game-winner-title {
+  color: #e7d8b3;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+}
+
+.game-winner-banner p {
+  color: rgba(235, 231, 222, 0.76);
+}
+
+.game-player-result {
+  margin-top: 1rem;
+}
+
+.game-result-outcome {
+  margin: 0 0 1.25rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.1rem, 3vw, 1.35rem);
+  font-weight: 700;
+}
+
+.game-result-outcome.result-win {
+  color: #b6c99f;
+}
+
+.game-result-outcome.result-loss {
+  color: #d29a91;
+}
+
+.game-winner-banner .btn-primary {
+  border-color: #816b44;
+  background: #665333;
+  color: #f3ead6;
+}
+
+.game-winner-banner .btn-primary:hover,
+.game-winner-banner .btn-primary:focus-visible {
+  border-color: #b39a69;
+  background: #796441;
+}
+
+.game-room-header {
+  border-color: #3d3e44 !important;
+  background: #202126;
+  box-shadow: 0 0.4rem 1.2rem rgba(0, 0, 0, 0.24);
+}
+
+.game-room-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.12rem;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.game-room-player {
+  overflow-wrap: anywhere;
+  color: #e6d8b7;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.game-room-code {
+  color: rgba(230, 232, 236, 0.52);
+  font-size: 0.78rem;
+}
+
+.game-room-code strong {
+  color: rgba(230, 232, 236, 0.82);
+  font-weight: 600;
+}
+
+.game-room-header h1 {
+  color: #e6d8b7;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.game-room-header .game-phase-badge {
+  border: 1px solid #776644;
+  border-radius: 999px;
+  background: #39352d;
+  color: #ead7a8;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.025em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.game-phase-badge.bg-info {
+  border-color: #536879;
+  background: #29343d;
+  color: #c9d8e3;
+}
+
+.game-phase-badge.bg-warning {
+  border-color: #776644;
+  background: #39352d;
+  color: #ead7a8;
+}
+
+.role-guide {
+  text-align: left;
+}
+
+.role-guide-toggle {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem 0.9rem;
+  border: 1px solid #3d3e44;
+  border-radius: 0.55rem;
+  background: #25262b;
+  color: #e2d5b5;
+  cursor: pointer;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.9rem;
+  list-style: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.role-guide-toggle:hover,
+.role-guide-toggle:focus-visible {
+  border-color: #77705f;
+  background: #2b2c31;
+  outline: none;
+}
+
+.role-guide-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.role-guide-toggle span {
+  color: #c9b47e;
+  font-family: system-ui, sans-serif;
+  font-size: 1.25rem;
+  transition: transform 0.2s ease;
+}
+
+.role-guide[open] .role-guide-toggle span {
+  transform: rotate(45deg);
+}
+
+.role-guide-content {
+  animation: role-guide-reveal 0.28s ease-out both;
+}
+
+@keyframes role-guide-reveal {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.game-panel {
+  border-color: #3d3e44 !important;
+  border-radius: 0.8rem;
+  background: #202126 !important;
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.24) !important;
+}
+
+.role-card-container {
+  position: relative;
+  width: min(100%, 390px);
+  min-height: 230px;
+  aspect-ratio: 1.58;
+  overflow: hidden;
+  border: 1px solid #8a744e !important;
+  border-radius: 1rem !important;
+  background:
+    radial-gradient(ellipse at center, rgba(111, 87, 53, 0.2), transparent 66%),
+    repeating-linear-gradient(135deg, rgba(216, 190, 136, 0.025) 0 2px, transparent 2px 8px),
+    #1b1c20 !important;
+  box-shadow: inset 0 0 0 5px rgba(138, 116, 78, 0.12), 0 0.75rem 1.8rem rgba(0, 0, 0, 0.38) !important;
+}
+
+.role-card-container::after {
+  position: absolute;
+  inset: 9px;
+  border: 1px solid rgba(205, 180, 128, 0.2);
+  border-radius: 0.65rem;
+  content: '';
+  pointer-events: none;
+}
+
+.role-card-container:hover {
+  border-color: #a18a5d !important;
+  box-shadow: inset 0 0 0 5px rgba(138, 116, 78, 0.16), 0 0.85rem 2rem rgba(0, 0, 0, 0.42) !important;
+}
+
+.role-card-container .secret-role-panel {
+  z-index: 1;
+}
+
+.role-card-container .role-toggle-btn {
+  min-height: 3.25rem;
+  border-color: #9a814d;
+  color: #e6d8b7;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.role-card-container .revealed-role {
+  display: flex;
+  min-height: 185px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-card-container .revealed-role h3 {
+  max-width: 100%;
+  font-size: clamp(1.7rem, 6vw, 2.5rem);
+  text-align: center;
+}
+
+.role-card-container .revealed-role button {
+  position: absolute;
+  bottom: 0;
+  min-width: 100px;
+}
+
+.game-panel h2,
+.game-panel h3,
+.game-panel h4 {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+#narrator-view > div:first-child {
+  border-color: #44454b !important;
+}
+
+#narrator-view .btn,
+#alive-view .btn,
+.game-winner-banner .btn {
+  min-height: 42px;
+}
+
+#narrator-view .phase-action-btn,
+#narrator-view .narrator-eliminate-control .btn,
+#narrator-view .narrator-voting-control .btn {
+  min-height: 36px;
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.45rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+#narrator-view .narrator-phase-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+#narrator-view .phase-action-btn {
+  border-width: 1px;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.02em;
+  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+}
+
+#narrator-view .night-action {
+  border-color: #526876;
+  background: #29343b;
+  color: #c5d5df;
+}
+
+#narrator-view .night-action:hover {
+  border-color: #718b9a;
+  background: #34434c;
+  color: #e0eaf0;
+  transform: translateY(-1px);
+}
+
+#narrator-view .day-action {
+  border-color: #887342;
+  background: #403a2b;
+  color: #ead9a2;
+}
+
+#narrator-view .day-action:hover {
+  border-color: #aa9256;
+  background: #50462f;
+  color: #f5e7b8;
+  transform: translateY(-1px);
+}
+
+#narrator-view .narrator-manual-actions {
+  padding: 0.75rem;
+  border: 1px solid #3d3e44;
+  border-radius: 0.65rem;
+  background: rgba(0, 0, 0, 0.16);
+}
+
+#narrator-view .narrator-manual-actions h3 {
+  color: #e2d5b5;
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+#narrator-view .narrator-eliminate-control .form-select {
+  min-height: 38px;
+  padding: 0.35rem 2.25rem 0.35rem 0.75rem;
+  border: 1px solid #55534d;
+  border-radius: 0.45rem;
+  background-color: #292a2e;
+  color: #e7e0d2;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23b9aa84' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8' d='m3 6 5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.7rem center;
+  background-size: 0.8rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+#narrator-view .narrator-eliminate-control .form-select:focus {
+  border-color: #93815c;
+  box-shadow: 0 0 0 0.18rem rgba(147, 129, 92, 0.2);
+}
+
+#narrator-view .narrator-eliminate-control .form-select option {
+  background: #24252a;
+  color: #e7e0d2;
+}
+
+#narrator-view .narrator-eliminate-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+#narrator-view .eliminate-action {
+  border: 1px solid #805b56;
+  background: #49302f;
+  color: #e7cbc5;
+}
+
+#narrator-view .eliminate-action:hover {
+  border-color: #a3746c;
+  background: #5b3937;
+  color: #f4e3df;
+}
+
+#narrator-view .narrator-voting-control {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.25rem;
+}
+
+#narrator-view .voting-state {
+  color: #b8b5ac;
+  font-size: 0.82rem;
+}
+
+#narrator-view .voting-state::before {
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: #77736a;
+  content: '';
+}
+
+#narrator-view .voting-state.is-open::before {
+  background: #87977c;
+}
+
+#narrator-view .voting-action {
+  border: 1px solid #607751;
+  background: #303a2d;
+  color: #c9dbb4;
+}
+
+#narrator-view .voting-action.is-open {
+  border-color: #805b56;
+  background: #49302f;
+  color: #e7cbc5;
+}
+
+#alive-view .day-vote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 0.65rem;
+}
+
+#alive-view .day-vote-card {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #45464b;
+  border-radius: 0.65rem;
+  background: #25262b;
+  color: #e3dfd5;
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+#alive-view .day-vote-card:hover,
+#alive-view .day-vote-card:focus-visible {
+  border-color: #827352;
+  background: #302f2a;
+  color: #f0e6cf;
+  box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.2);
+  outline: none;
+  transform: translateY(-1px);
+}
+
+#alive-view .day-vote-marker {
+  color: #9a8963;
+  font-size: 0.8rem;
+}
+
+#alive-view .day-vote-skip {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+
+#alive-view .skip-vote-card {
+  min-height: 42px;
+  justify-content: center;
+  border-color: #45464b;
+  background: transparent;
+  color: #aaa8a1;
+  font-size: 0.9rem;
+}
+
+#alive-view .skip-vote-card .day-vote-marker {
+  color: #817e75;
+}
+
+#live-tally .list-group-item {
+  border-color: rgba(220, 220, 225, 0.12) !important;
+}
+
+#dead-view {
+  border-color: #714747 !important;
+  background: #241f22 !important;
+}
+
+@media (max-width: 575.98px) {
+  .game-page {
+    padding-top: 0.5rem;
+  }
+
+  .game-room-header {
+    flex-direction: row;
+    align-items: center !important;
+    gap: 0.65rem;
+  }
+
+  .game-room-identity {
+    width: auto;
+    gap: 0.12rem;
+  }
+
+  .game-room-header > div:last-child {
+    display: flex;
+    justify-content: flex-end;
+    width: auto;
+    flex: 0 0 auto;
+  }
+
+  .game-room-player {
+    font-size: 1rem;
+  }
+
+  .game-winner-banner {
+    min-height: 38vh;
+    padding: 1.5rem 1rem;
+  }
+
+  .game-panel {
+    padding: 1rem !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-toggle-btn,
+  .secret-role-panel,
+  .card-container {
+    transition: none;
+  }
+
+  .role-guide-content,
+  .role-guide-toggle span {
+    animation: none;
+    transition: none;
+  }
 }
