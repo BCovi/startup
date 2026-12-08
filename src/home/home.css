@@ -1,0 +1,224 @@
+#authentication .home-auth-card {
+  max-width: 470px;
+  width: 100%;
+  padding: 2rem !important;
+  border: 1px solid #3b3c42 !important;
+  border-top: 2px solid #8a714a !important;
+  border-radius: 0.75rem;
+  background: #202126;
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.3) !important;
+}
+
+.auth-heading {
+  margin: 0.15rem 0 0;
+  color: #f1eee8;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.65rem;
+}
+
+.auth-subtitle {
+  margin: 0.55rem 0 1.4rem;
+  color: rgba(230, 232, 236, 0.65);
+  font-size: 0.9rem;
+}
+
+.home-auth-card .form-label {
+  color: #d7d0c2;
+  font-size: 0.85rem;
+}
+
+.home-auth-card .form-control {
+  min-height: 2.8rem;
+  border-color: rgba(210, 215, 225, 0.2);
+  background-color: rgba(8, 10, 14, 0.6);
+  color: #f1eee8;
+}
+
+.home-auth-card .form-control::placeholder {
+  color: rgba(230, 232, 236, 0.4);
+}
+
+.home-auth-card .form-control:focus {
+  border-color: #b9985a;
+  box-shadow: 0 0 0 0.2rem rgba(185, 152, 90, 0.18);
+}
+
+.auth-actions .btn {
+  min-height: 2.7rem;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.025em;
+}
+
+.auth-actions .btn-primary {
+  border-color: #81673f;
+  background: #705a39;
+}
+
+.auth-actions .btn-primary:hover,
+.auth-actions .btn-primary:focus-visible {
+  border-color: #c6a467;
+  background: #826a45;
+}
+
+.auth-actions .btn-outline-secondary {
+  border-color: rgba(224, 225, 230, 0.35);
+  color: #d9d8d5;
+}
+
+.auth-actions .btn-outline-secondary:hover,
+.auth-actions .btn-outline-secondary:focus-visible {
+  border-color: #d0b779;
+  background: rgba(208, 183, 121, 0.1);
+  color: #fff;
+}
+
+#authentication .home-portal-card {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, 540px);
+  padding: 2.1rem !important;
+  border: 1px solid #3b3c42 !important;
+  border-top: 2px solid #8a714a !important;
+  border-radius: 0.75rem;
+  background: #202126;
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.3) !important;
+}
+
+.home-portal-content {
+  position: relative;
+  z-index: 1;
+}
+
+.portal-heading {
+  margin: 0.1rem 0 0.2rem;
+  color: #f1eee8;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.7rem;
+}
+
+.portal-display-name {
+  color: #e6c984;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.portal-account {
+  margin-top: 0.25rem;
+  color: rgba(230, 232, 236, 0.55);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.portal-divider {
+  width: 3.5rem;
+  height: 1px;
+  margin: 1.25rem auto 1rem;
+  background: #625238;
+}
+
+.portal-message {
+  margin-bottom: 0;
+  color: rgba(230, 232, 236, 0.74);
+}
+
+.portal-lobby-button {
+  padding: 0.7rem 1rem;
+  border-color: #81673f;
+  background: #705a39;
+  font-family: 'Cinzel', Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.portal-lobby-button:hover,
+.portal-lobby-button:focus-visible {
+  border-color: #c6a467;
+  background: #826a45;
+}
+
+.portal-logout-button {
+  color: rgba(230, 232, 236, 0.6);
+  text-decoration: none;
+}
+
+.portal-logout-button:hover,
+.portal-logout-button:focus-visible {
+  color: #fff;
+  text-decoration: underline;
+}
+
+#global-leaderboard .leaderboard-card {
+  border: 1px solid #3b3c42 !important;
+  border-radius: 0.75rem;
+  background: #202126;
+  box-shadow: 0 0.6rem 1.8rem rgba(0, 0, 0, 0.28) !important;
+}
+
+.leaderboard-heading {
+  margin-bottom: 0.5rem;
+  color: #e6d8b7;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.55rem;
+}
+
+.leaderboard-subtitle {
+  color: rgba(230, 232, 236, 0.76);
+}
+
+.leaderboard-note {
+  color: rgba(230, 232, 236, 0.45);
+}
+
+#global-leaderboard .leaderboard-table {
+  --bs-table-border-color: rgba(220, 220, 225, 0.1);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+#global-leaderboard .leaderboard-table thead th {
+  padding-top: 0.85rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #625238;
+  background-color: #292a30;
+  color: #d8c494;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+#global-leaderboard .leaderboard-table.table-striped > tbody > tr:nth-of-type(odd) > * {
+  background-color: #222329;
+  color: #e0e2e6;
+}
+
+#global-leaderboard .leaderboard-table.table-striped > tbody > tr:nth-of-type(even) > * {
+  background-color: #27282e;
+  color: #e0e2e6;
+}
+
+#global-leaderboard .leaderboard-table.table-hover > tbody > tr:hover > * {
+  background-color: rgba(160, 130, 79, 0.16);
+  color: #fff;
+}
+
+@media (max-width: 575.98px) {
+  #authentication .home-auth-card {
+    padding: 1.5rem 1.15rem !important;
+  }
+
+  .auth-heading {
+    font-size: 1.35rem;
+  }
+
+  .auth-actions {
+    flex-direction: column;
+  }
+
+  .auth-actions .btn {
+    width: 100%;
+  }
+
+  #authentication .home-portal-card {
+    padding: 1.75rem 1.25rem !important;
+  }
+}

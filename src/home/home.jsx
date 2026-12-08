@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import './home.css';
 
 export function Home() {
   const navigate = useNavigate();
@@ -80,8 +81,13 @@ export function Home() {
     <main>
       {/* <!-- Login / Auth Section --> */}
       <section id="authentication" className="container my-5 d-flex justify-content-center">
-        <div className="card shadow-sm border-secondary p-4 text-center" style={{ maxWidth: '450px', width: '100%' }}>
-          <h3 className="mb-3">{!userName ? 'Welcome to Nightfall' : 'Player Portal'}</h3>
+        <div className={`card shadow-sm border-secondary p-4 text-center ${userName ? 'home-portal-card' : 'home-auth-card'}`}>
+          {!userName && (
+            <>
+              <h1 className="auth-heading">Welcome to Nightfall</h1>
+              <p className="auth-subtitle">Sign in or create an account to gather your players.</p>
+            </>
+          )}
           
           {displayError && <div className="alert alert-danger py-2">{displayError}</div>}
 
@@ -111,7 +117,7 @@ export function Home() {
                   required 
                 />
               </div>
-              <div className="d-flex gap-2 justify-content-center my-3">
+              <div className="d-flex gap-2 justify-content-center my-3 auth-actions">
                 <button 
                   type="submit" 
                   className="btn btn-primary px-4"
@@ -129,14 +135,18 @@ export function Home() {
               </div>
             </form>
           ) : (
-            <div>
-              <h4 className="text-success mb-3">Welcome back, {userName}!</h4>
-              <div className="d-flex gap-2 justify-content-center my-3">
-                <button className="btn btn-primary px-4" onClick={() => navigate('/lobby')}>
-                  Go to Lobby
+            <div className="home-portal-content">
+              <h1 className="portal-heading">Welcome back</h1>
+              <div className="portal-display-name">{userName.split('@')[0]}</div>
+              <div className="portal-account">{userName}</div>
+              <div className="portal-divider" />
+              <p className="portal-message">Your table is waiting in the village.</p>
+              <div className="d-grid gap-2 mt-4">
+                <button className="btn btn-primary portal-lobby-button" onClick={() => navigate('/lobby')}>
+                  Enter the Lobby
                 </button>
-                <button className="btn btn-outline-danger" onClick={handleLogout}>
-                  Logout
+                <button className="btn btn-link portal-logout-button" onClick={handleLogout}>
+                  Sign out
                 </button>
               </div>
             </div>
@@ -148,17 +158,17 @@ export function Home() {
 
       {/* <!-- Global Leaderboard Section --> */}
       <section id="global-leaderboard" className="container my-5">
-        <div className="card shadow-sm border-secondary p-4">
-          <h3 className="mb-2 text-center">Global Leaderboard</h3>
-          <p className="text-white-50 text-center mb-1">
+        <div className="card shadow-sm border-secondary p-4 leaderboard-card">
+          <h2 className="leaderboard-heading text-center">Global Leaderboard</h2>
+          <p className="leaderboard-subtitle text-center mb-1">
             Top players across all hosted matches:
           </p>
-          <p className="text-white-50 small text-center mb-4">
+          <p className="leaderboard-note small text-center mb-4">
             <i>(Pulled from Database)</i>
           </p>
           
           <div className="table-responsive">
-            <table className="table table-dark table-striped table-hover align-middle text-nowrap mb-0">
+            <table className="table table-dark table-striped table-hover align-middle text-nowrap mb-0 leaderboard-table">
               <thead className="table-dark">
                 <tr>
                   <th scope="col">Rank</th>
