@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './home.css';
 
-export function Home() {
+export function Home({ onAuthenticated, onLoggedOut }) {
   const navigate = useNavigate();
   // State for username/email input
   const [userNameInput, setUserNameInput] = useState('');
@@ -35,6 +35,7 @@ export function Home() {
       if (response.status === 200 || response.status === 201) {
         localStorage.setItem('userName', userNameInput);
         setUserName(userNameInput);
+        onAuthenticated?.(userNameInput);
         setDisplayError(null);
       } else {
         const body = await response.json();
@@ -54,6 +55,7 @@ export function Home() {
     } finally {
       localStorage.removeItem('userName');
       setUserName('');
+      onLoggedOut?.();
       setUserNameInput('');
       setPassword('');
     }

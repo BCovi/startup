@@ -125,11 +125,13 @@ export function Game() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          email: localStorage.getItem('userName'),
           won: didWin,
           role: role.name,
         }),
       });
+      if (!response.ok) {
+        throw new Error(`Stats request failed with status ${response.status}`);
+      }
       console.log('POST /api/stats status:', response.status);
     } catch (err) {
       hasSavedResultRef.current = false;

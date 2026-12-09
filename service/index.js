@@ -72,6 +72,10 @@ const verifyAuth = async (req, res, next) => {
   }
 };
 
+apiRouter.get('/auth/me', verifyAuth, (req, res) => {
+  res.send({ email: req.user.email });
+});
+
 // --- NIGHTFALL DATA ENDPOINTS ---
 
 // Get leaderboard stats
@@ -80,14 +84,13 @@ apiRouter.get('/stats', async (_req, res) => {
   res.send(leaderboard);
 });
 
-apiRouter.post('/stats', async (req, res) => {
-  const cookieUser = await findUser('token', req.cookies[authCookieName]);
-  const email = cookieUser?.email || req.body.email;
-  if (!email) {
-    return res.status(401).send({ msg: 'Unauthorized' });
-  }
+apiRouter.post('/stats', verifyAuth, async (req, res) => {
   const { won, role } = req.body;
-  await DB.recordGameResult(email, won, role);
+  if (typeof won !== 'boolean') {
+    return res.status(400).send({ msg: 'Game result must include a valid win/loss value.' });
+  }
+
+  await DB.recordGameResult(req.user.email, won, role);
   const leaderboard = await DB.getLeaderboard();
   res.send(leaderboard);
 });

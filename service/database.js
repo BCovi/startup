@@ -12,8 +12,8 @@ const statsCollection = db.collection('stats');
   try {
     await db.command({ ping: 1 });
     console.log(`Connect to database`);
-  } catch (ex) {
-    console.log(`Unable to connect to database with ${url} because ${ex.message}`);
+  } catch {
+    console.error('Unable to connect to MongoDB. Check the database configuration and network access.');
     process.exit(1);
   }
 })();
@@ -86,28 +86,19 @@ async function getLeaderboard() {
       const losses = p.losses || 0;
       const gamesPlayed = wins + losses;
       const winRate = gamesPlayed > 0 ? Number(((wins / gamesPlayed) * 100).toFixed(1)) : 0;
-      const weightedScore = (wins + 1.5) / (gamesPlayed + 3);
       const username = p.email ? p.email.split('@')[0] : 'Player';
 
-      let mostPlayedRole = 'Player';
-      if (p.roles && Object.keys(p.roles).length > 0) {
-        const topRole = Object.entries(p.roles).sort((a, b) => b[1] - a[1])[0][0];
-        mostPlayedRole = topRole.charAt(0).toUpperCase() + topRole.slice(1);
-      }
-
       return {
-        ...p,
         username,
         wins,
-        losses,
         gamesPlayed,
         winRate,
-        mostPlayedRole,
-        weightedScore,
+        sortScore: (wins + 1.5) / (gamesPlayed + 3),
       };
     })
-    .sort((a, b) => b.weightedScore - a.weightedScore)
-    .slice(0, 10);
+    .sort((a, b) => b.sortScore - a.sortScore)
+    .slice(0, 10)
+    .map(({ sortScore, ...publicStats }) => publicStats);
 }
 
 module.exports = {

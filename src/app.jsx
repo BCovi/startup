@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './app.css';
@@ -8,17 +8,15 @@ import { Lobby } from './lobby/lobby';
 import { Game } from './game/game';
 import { About } from './about/about';
 
-function RequireAuth({ children }) {
-  const isSignedIn = Boolean(localStorage.getItem('userName'));
+function RequireAuth({ children, isSignedIn }) {
   if (!isSignedIn) {
     return <Navigate to="/" replace />;
   }
   return children;
 }
 
-function RequireStartedGame({ children }) {
+function RequireStartedGame({ children, isSignedIn }) {
   const location = useLocation();
-  const isSignedIn = Boolean(localStorage.getItem('userName'));
   const hasStartedGame =
     Boolean(location.state?.roomCode) &&
     Array.isArray(location.state?.players) &&
@@ -34,6 +32,44 @@ function RequireStartedGame({ children }) {
 }
 
 export default function App() {
+  const [authChecked, setAuthChecked] = useState(false);
+  const [authenticatedEmail, setAuthenticatedEmail] = useState('');
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    fetch('/api/auth/me')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('No valid server session');
+        return response.json();
+      })
+      .then((user) => {
+        if (!isCurrent || !user.email) return;
+        localStorage.setItem('userName', user.email);
+        setAuthenticatedEmail(user.email);
+      })
+      .catch(() => {
+        if (!isCurrent) return;
+        localStorage.removeItem('userName');
+        setAuthenticatedEmail('');
+      })
+      .finally(() => {
+        if (isCurrent) setAuthChecked(true);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
+  if (!authChecked) {
+    return (
+      <div className="app bg-dark text-light d-flex min-vh-100 align-items-center justify-content-center">
+        <p className="text-white-50 mb-0" role="status">Checking your sign-in...</p>
+      </div>
+    );
+  }
+
   return (
     <BrowserRouter>
       {/* 1. Added flexbox classes (d-flex flex-column min-vh-100) to force the footer to the bottom of the screen */}
@@ -55,11 +91,20 @@ export default function App() {
       </header>
 
         <Routes>
-          <Route path='/' element={<Home />} exact />
+          <Route
+            path='/'
+            element={
+              <Home
+                onAuthenticated={setAuthenticatedEmail}
+                onLoggedOut={() => setAuthenticatedEmail('')}
+              />
+            }
+            exact
+          />
           <Route
             path='/lobby'
             element={
-              <RequireAuth>
+              <RequireAuth isSignedIn={Boolean(authenticatedEmail)}>
                 <Lobby />
               </RequireAuth>
             }
@@ -67,7 +112,7 @@ export default function App() {
           <Route
             path='/game'
             element={
-              <RequireStartedGame>
+              <RequireStartedGame isSignedIn={Boolean(authenticatedEmail)}>
                 <Game />
               </RequireStartedGame>
             }
