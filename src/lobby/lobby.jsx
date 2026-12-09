@@ -68,12 +68,20 @@ export function Lobby() {
 
   useEffect(() => {
     if (!savedGameCode || resumeRoom) return;
-    notifier.broadcastEvent({
-      type: 'checkGameRejoin',
-      roomCode: savedGameCode,
-      sessionId,
-    });
-  }, [savedGameCode, resumeRoom, sessionId]);
+    const checkAvailability = () => {
+      notifier.broadcastEvent({
+        type: 'checkGameRejoin',
+        roomCode: savedGameCode,
+        sessionId,
+      });
+    };
+
+    checkAvailability();
+    if (isInLobby) return;
+
+    const availabilityTimer = window.setInterval(checkAvailability, 30 * 1000);
+    return () => window.clearInterval(availabilityTimer);
+  }, [savedGameCode, resumeRoom, sessionId, isInLobby]);
 
   // Calculate total roles selected dynamically from the object values
   const playingPlayers = players.filter((p) => !p.isNarrator);

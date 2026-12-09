@@ -8,6 +8,8 @@ const DEFAULT_ROLE_COUNTS = {
   villager: 4,
 };
 const LOBBY_DISCONNECT_GRACE_MS = 5000;
+const ABANDONED_GAME_TTL_MS = 2 * 60 * 1000;
+const ROOM_CLEANUP_INTERVAL_MS = 15 * 1000;
 
 function generateRoomCode(rooms) {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -246,6 +248,42 @@ function peerProxy(httpServer) {
                 message: `Game in room "${code}" has already started.`,
               })
             );
+            return;
+          }
+
+          if (socket.roomCode && (socket.roomCode !== code || socket.playerId !== playerId)) {
+            removeSocketFromRoom(socket);
+          }
+
+          const existingLobbyPlayer = room.players.find((player) => player.id === playerId);
+          if (existingLobbyPlayer) {
+            // Keep one roster entry for this session if an earlier join added duplicates.
+            let keptPlayerEntry = false;
+            room.players = room.players.filter((player) => {
+              if (player.id !== playerId) return true;
+              if (keptPlayerEntry) return false;
+              keptPlayerEntry = true;
+              return true;
+            });
+
+            cancelPendingLobbyDisconnect(code, playerId);
+            socketServer.clients.forEach((client) => {
+              if (client !== socket && client.roomCode === code && client.playerId === playerId) {
+                client.roomCode = null;
+                client.playerId = null;
+                client.playerName = null;
+              }
+            });
+            socket.roomCode = code;
+            socket.playerId = playerId;
+            socket.playerName = existingLobbyPlayer.name;
+            broadcastToRoom(code, {
+              type: 'lobbyState',
+              roomCode: room.roomCode,
+              narratorName: room.narratorName,
+              players: room.players,
+              roleCounts: room.roleCounts,
+            });
             return;
           }
 
@@ -596,6 +634,15 @@ function peerProxy(httpServer) {
             if (!room) return;
             if (room.narratorName !== socket.playerName) return;
 
+            // Disconnected players can rejoin an active game, but should not
+            // remain as ghost entries once the host resets the room for a new game.
+            const connectedPlayerIds = new Set(
+              [...socketServer.clients]
+                .filter((client) => client.readyState === 1 && client.roomCode === room.roomCode)
+                .map((client) => client.playerId)
+            );
+            room.players = room.players.filter((player) => connectedPlayerIds.has(player.id));
+
             // Reset all round-specific game variables while keeping connected players & roomCode
             room.started = false;
             room.phase = 'Day Phase ☀️';
@@ -661,6 +708,25 @@ function peerProxy(httpServer) {
       client.ping();
     });
   }, 10000);
+
+  setInterval(() => {
+    const now = Date.now();
+    for (const [roomCode, room] of rooms) {
+      if (!room.started) continue;
+
+      const hasConnectedPlayers = [...socketServer.clients].some(
+        (client) => client.readyState === 1 && client.roomCode === roomCode
+      );
+      if (hasConnectedPlayers) {
+        room.emptySince = null;
+      } else if (!room.emptySince) {
+        room.emptySince = now;
+      } else if (now - room.emptySince >= ABANDONED_GAME_TTL_MS) {
+        rooms.delete(roomCode);
+        console.log(`Expired abandoned game room ${roomCode}`);
+      }
+    }
+  }, ROOM_CLEANUP_INTERVAL_MS);
 
   return socketServer;
 }
