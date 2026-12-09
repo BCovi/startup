@@ -248,6 +248,29 @@
   animation: role-guide-reveal 0.28s ease-out both;
 }
 
+.narrator-guide-content {
+  color: #d5d2ca;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.narrator-guide-section + .narrator-guide-section {
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #393a40;
+}
+
+.narrator-guide-section h3 {
+  margin: 0 0 0.3rem;
+  color: #d7c394;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.95rem;
+}
+
+.narrator-guide-section p {
+  margin-bottom: 0.4rem;
+}
+
 @keyframes role-guide-reveal {
   from { opacity: 0; transform: translateY(-6px); }
   to { opacity: 1; transform: translateY(0); }

@@ -433,6 +433,34 @@ export function Game() {
             <h2 className="h4 mb-0">Narrator Controls</h2>
           </div>
 
+          <details className="role-guide narrator-guide mb-3">
+            <summary className="role-guide-toggle">Narrator Guide <span aria-hidden="true">+</span></summary>
+            <div className="role-guide-content narrator-guide-content border border-secondary rounded p-3 bg-black bg-opacity-40 mt-2">
+              <div className="narrator-guide-section">
+                <h3>Night</h3>
+                <p>With everyone else’s eyes closed, privately call each role one at a time and separately: Werewolves, Doctor, then Seer. Give each role time to make its choice without the others seeing or hearing it.</p>
+                <p className="mb-0">Wait until morning to use <strong>Eliminate</strong>. First check whether the Doctor saved the target; if so, announce that no one died. This avoids an early death screen and keeps the result suspenseful.</p>
+              </div>
+              <div className="narrator-guide-section">
+                <h3>Doctor</h3>
+                <p className="mb-0">Wake the Doctor alone after the Werewolves, and have them silently choose one person to protect. They may protect one person each night. In a one-Werewolf-versus-one-Town-player endgame, they cannot protect themselves to prevent the Werewolf win. Keep the choice secret until morning; if it stopped the attack, announce that no one died.</p>
+              </div>
+              <div className="narrator-guide-section">
+                <h3>Seer</h3>
+                <p className="mb-0">Wake the Seer alone each night and have them silently point to one player. Check that player’s role in <strong>Dealt Roles</strong>, then signal privately whether they are a Werewolf or Town—for example, with a nod or finger signal. Don’t say the result aloud.</p>
+              </div>
+              <div className="narrator-guide-section">
+                <h3>Day</h3>
+                <p>Announce the night result, allow discussion, then open voting. Close voting when everyone has voted and use the tally to help decide whom to eliminate.</p>
+                <p className="mb-0">Votes are a guide for you; they do not eliminate anyone automatically. Use <strong>Eliminate</strong> to record the player you choose.</p>
+              </div>
+              <div className="narrator-guide-section narrator-guide-wins">
+                <h3>How a match ends</h3>
+                <p className="mb-0">The Town wins when all Werewolves are eliminated. The Werewolves win when their living number is equal to or greater than the living Town players, including the Doctor and Seer.</p>
+              </div>
+            </div>
+          </details>
+
           <div>
             <div className="fw-bold text-uppercase small mb-2 text-white-50">Phase Actions</div>
             <div className="narrator-phase-actions mb-3">
